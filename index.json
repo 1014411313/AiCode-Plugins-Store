@@ -297,6 +297,25 @@
         "tool"
       ],
       "version": "1.4.0"
+    },
+    {
+      "id": "jieapi.lm-fingerprint",
+      "name": {
+        "default": "LLM Fingerprint Detector",
+        "zh-CN": "模型指纹检测"
+      },
+      "description": {
+        "default": "Detect the language model behind an API by sampling first-instinct integers through your configured AiCode providers, then scoring them locally with the lmfpd reference bank.",
+        "zh-CN": "让已配置的模型随手写几百个整数，再用 lmfpd 参考库在本地识别 API 背后的大语言模型。"
+      },
+      "author": "jieapi",
+      "repository": "https://github.com/jieapi/aicode-plugins",
+      "license": "MIT",
+      "tags": [
+        "tool",
+        "ui"
+      ],
+      "version": "0.2.5"
     }
   ]
 }
