@@ -144,24 +144,24 @@
       "version": "1.0.3"
     },
     {
-      "id": "jinghan.spoof-proxy",
+      "id": "mi.spoof-proxy",
       "name": {
-        "zh-CN": "客户端伪装反代",
-        "default": "Client Spoof Proxy"
+        "zh-CN": "芈 · 伪装客户端密匙聚合",
+        "default": "Mi · Client Spoof Proxy"
       },
       "description": {
-        "zh-CN": "本地 HTTP 反代 + 原生钩子双模式：把请求伪装成 Codex / Claude Code 等白名单客户端后转发到中转站，绕开「仅支持编程客户端」的 403。原生接管模式下无需修改供应商 baseUrl。",
-        "default": "Local reverse proxy that spoofs whitelisted coding clients."
+        "zh-CN": "本地 HTTP 反代，支持多供应商、多密钥模型聚合与按模型路由、自动获取模型、Chat Completions 与 Responses API 原生转发，可选发送前历史压缩与自动维护决策和任务摘要，以及自动启动恢复。",
+        "default": "Local reverse proxy that spoofs whitelisted coding clients, with optional request-history compaction and incremental task summaries."
       },
-      "author": "jinghan",
-      "repository": "https://github.com/Hakusho1dhsj/wuziqi",
-      "logo": "https://raw.githubusercontent.com/Hakusho1dhsj/wuziqi/aicode-plugins/jinghan.spoof-proxy/icons/icon.png",
+      "author": "mi",
+      "repository": "https://github.com/1014411313/spoof-proxy",
+      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/main/icons/logo-160.png",
       "license": "MIT",
       "tags": [
         "provider",
         "integration"
       ],
-      "version": "1.0.3"
+      "version": "1.2.24"
     },
     {
       "id": "lcs.workbuddy",
