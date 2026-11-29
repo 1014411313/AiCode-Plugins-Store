@@ -144,24 +144,24 @@
       "version": "1.0.3"
     },
     {
-      "id": "mi.spoof-proxy",
+      "id": "jinghan.spoof-proxy",
       "name": {
-        "zh-CN": "芈 · 伪装客户端密匙聚合",
-        "default": "Mi · Client Spoof Proxy"
+        "zh-CN": "客户端伪装反代",
+        "default": "Client Spoof Proxy"
       },
       "description": {
-        "zh-CN": "本地 HTTP 反代，支持多供应商、多密钥模型聚合与按模型路由、自动获取模型、Chat Completions 与 Responses API 原生转发，可选发送前历史压缩与自动维护决策和任务摘要，以及自动启动恢复。",
-        "default": "Local reverse proxy that spoofs whitelisted coding clients, with optional request-history compaction and incremental task summaries."
+        "zh-CN": "本地 HTTP 反代 + 原生钩子双模式：把请求伪装成 Codex / Claude Code 等白名单客户端后转发到中转站，绕开「仅支持编程客户端」的 403。原生接管模式下无需修改供应商 baseUrl。",
+        "default": "Local reverse proxy that spoofs whitelisted coding clients."
       },
-      "author": "mi",
-      "repository": "https://github.com/1014411313/spoof-proxy",
-      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/main/icons/logo-160.png",
+      "author": "jinghan",
+      "repository": "https://github.com/Hakusho1dhsj/wuziqi",
+      "logo": "https://raw.githubusercontent.com/Hakusho1dhsj/wuziqi/aicode-plugins/jinghan.spoof-proxy/icons/icon.png",
       "license": "MIT",
       "tags": [
         "provider",
         "integration"
       ],
-      "version": "1.2.24"
+      "version": "1.0.3"
     },
     {
       "id": "lcs.workbuddy",
@@ -316,6 +316,45 @@
         "ui"
       ],
       "version": "0.2.5"
+    },
+    {
+      "id": "local.session-rollover",
+      "name": {
+        "zh-CN": "会话自动续接",
+        "default": "Session Rollover"
+      },
+      "description": {
+        "zh-CN": "检测供应商会话轮数上限错误，自动创建新会话并发送任务交接记录继续执行。不会调用摘要模型；失败状态和防重复记录保存在插件数据区。",
+        "default": "Creates a new chat and sends a local handoff when a provider conversation turn limit stops the main session. No summarization model is used."
+      },
+      "author": "local",
+      "repository": "https://github.com/chenjing1855/session-rollover-plugin",
+      "homepage": "https://github.com/chenjing1855/session-rollover-plugin",
+      "license": "MIT",
+      "tags": [
+        "integration"
+      ],
+      "version": "1.0.2"
+    },
+    {
+      "id": "mi.spoof-proxy",
+      "name": {
+        "zh-CN": "芈 · 伪装客户端密匙聚合",
+        "default": "Mi · Client Spoof Proxy"
+      },
+      "description": {
+        "zh-CN": "本地 HTTP 反代，支持多供应商、多密钥模型聚合与按模型路由、自动获取模型、Chat Completions 与 Responses API 原生转发，可选发送前历史压缩与自动维护决策和任务摘要，以及自动启动恢复。",
+        "default": "Local reverse proxy that spoofs whitelisted coding clients, with optional request-history compaction and incremental task summaries."
+      },
+      "author": "mi",
+      "repository": "https://github.com/1014411313/spoof-proxy",
+      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/main/icons/logo-160.png",
+      "license": "MIT",
+      "tags": [
+        "provider",
+        "integration"
+      ],
+      "version": "1.2.24"
     }
   ]
 }
