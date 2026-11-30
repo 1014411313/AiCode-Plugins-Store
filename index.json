@@ -335,6 +335,26 @@
         "integration"
       ],
       "version": "1.0.3"
+    },
+    {
+      "id": "mi.spoof-proxy",
+      "name": {
+        "zh-CN": "反代聚合自动续接",
+        "default": "Proxy Aggregation and Auto-Continuation"
+      },
+      "description": {
+        "zh-CN": "本地 HTTP 反代，支持多供应商、多密钥模型聚合与按模型路由、自动获取模型、Chat Completions 与 Responses API 原生转发、历史条数折叠、工具输出截断、上下文接续提示及自动启动恢复。",
+        "default": "Local reverse proxy with multi-provider model routing, native Chat Completions and Responses forwarding, history folding, tool-output trimming and context continuation hints."
+      },
+      "author": "mi",
+      "repository": "https://github.com/1014411313/spoof-proxy",
+      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/main/icons/logo-160.png",
+      "license": "MIT",
+      "tags": [
+        "provider",
+        "integration"
+      ],
+      "version": "1.2.39"
     }
   ]
 }
