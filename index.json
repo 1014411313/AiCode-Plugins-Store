@@ -355,6 +355,28 @@
         "integration"
       ],
       "version": "1.2.39"
+    },
+    {
+      "id": "local.relay-spoof",
+      "name": {
+        "default": "Relay Client Proxy",
+        "zh-CN": "Relay 客户端伪装网关"
+      },
+      "description": {
+        "default": "Local Chat to Responses relay with configurable client profiles.",
+        "zh-CN": "合并 Relay 协议转换与客户端伪装配置：Chat→Responses、流式工具、12种档位、鉴权、代理、原生请求钩子与监控。"
+      },
+      "repository": "https://github.com/chenjing1855/relay-spoof-plugin",
+      "license": "MIT",
+      "version": "1.0.0",
+      "author": "local",
+      "homepage": "https://github.com/chenjing1855/relay-spoof-plugin",
+      "tags": [
+        "provider",
+        "integration",
+        "ui"
+      ],
+      "logo": "https://raw.githubusercontent.com/chenjing1855/relay-spoof-plugin/main/icons/icon.png"
     }
   ]
 }
