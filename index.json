@@ -318,6 +318,25 @@
       "version": "0.2.5"
     },
     {
+      "id": "local.session-rollover",
+      "name": {
+        "zh-CN": "会话自动续接",
+        "default": "Session Rollover"
+      },
+      "description": {
+        "zh-CN": "检测供应商会话轮数上限错误，自动创建新会话并发送任务交接记录继续执行。不会调用摘要模型；失败状态和防重复记录保存在插件数据区。",
+        "default": "Creates a new chat and sends a local handoff when a provider conversation turn limit stops the main session. No summarization model is used."
+      },
+      "author": "local",
+      "repository": "https://github.com/chenjing1855/session-rollover-plugin",
+      "homepage": "https://github.com/chenjing1855/session-rollover-plugin",
+      "license": "MIT",
+      "tags": [
+        "integration"
+      ],
+      "version": "1.0.2"
+    },
+    {
       "id": "mi.spoof-proxy",
       "name": {
         "zh-CN": "反代聚合自动续接",
