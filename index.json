@@ -419,6 +419,27 @@
         "integration",
         "ui"
       ]
+    },
+    {
+      "id": "qiutian.limit-fallback",
+      "name": {
+        "default": "Session Limit Fallback",
+        "zh-CN": "会话上限最后兜底"
+      },
+      "description": {
+        "default": "By 秋天 (Qiutian). Final HTTP 400 turn-limit rollover with archived subagent links.",
+        "zh-CN": "作者：秋天。仅主运行最终仍因HTTP400轮数上限失败时新建PLAN续接；归档历史与父会话/子代理关联，提供结果和交接归档查询，带去重和续接链上限。独立插件，默认关闭。"
+      },
+      "repository": "https://github.com/chenjing1855/session-limit-fallback-plugin",
+      "version": "0.1.2",
+      "license": "MIT",
+      "author": "qiutian",
+      "homepage": "https://github.com/chenjing1855/session-limit-fallback-plugin",
+      "tags": [
+        "integration",
+        "tool",
+        "ui"
+      ]
     }
   ]
 }
