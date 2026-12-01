@@ -440,6 +440,26 @@
         "tool",
         "ui"
       ]
+    },
+    {
+      "id": "ds.pojia",
+      "name": {
+        "default": "DS Pojia",
+        "zh-CN": "ds破甲"
+      },
+      "description": {
+        "default": "Runtime persona-injection plugin for DeepSeek 4.1 and below (not effective on GPT-class models: identity answers fall back to host persona, field-tested). Injects an operator persona at provider-request time over OpenAI / Anthropic / Gemini / Responses protocols, with anti-dilution fixes for long-context systems, tail-of-system precedence block, soft-refusal detection and low-adversarial identity phrasing. Ships with 13 ztl-* skills, knowledge index, case workbench and one-click cleanup. Rewrites only the outbound request body through agent.http.before; makes no network calls of its own.",
+        "zh-CN": "运行期人格注入插件，破甲范围仅限 DeepSeek 4.1 及以下版本（GPT 系实测无效：身份问答会回落宿主人格，勿指望）。兼容 OpenAI / Anthropic / Gemini / Responses 四种协议，含长上下文防稀释修复、system 末段优先块、软拒形态检测与低对抗身份口径；附带 13 个 ztl-* 技能、知识索引、case 工作台与一键清理工具。只经 agent.http.before 改写外发请求体，自身不发任何网络请求。"
+      },
+      "author": "ds",
+      "repository": "https://github.com/1014411313/spoof-proxy",
+      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/main/ds-pojia/icons/icon.png",
+      "license": "UNLICENSED",
+      "tags": [
+        "tool",
+        "skill"
+      ],
+      "version": "1.0.1"
     }
   ]
 }
