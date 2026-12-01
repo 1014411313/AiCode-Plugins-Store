@@ -398,6 +398,27 @@
         "ui"
       ],
       "logo": "https://raw.githubusercontent.com/chenjing1855/relay-spoof-plugin/main/icons/icon.png"
+    },
+    {
+      "id": "qiutian.xingchi-relay",
+      "name": {
+        "default": "Xingchi Relay",
+        "zh-CN": "星池专用插件"
+      },
+      "description": {
+        "default": "By 秋天 (Qiutian). Xingchi Chat-to-Responses gateway with configurable client headers.",
+        "zh-CN": "作者：秋天。星池 Responses 专用网关：Chat 协议转换、客户端请求头档位、并行工具映射、历史折叠、加密配置和请求监控。默认本地端口8791。"
+      },
+      "repository": "https://github.com/chenjing1855/xingchi-relay-plugin",
+      "version": "0.1.3",
+      "license": "MIT",
+      "author": "qiutian",
+      "homepage": "https://github.com/chenjing1855/xingchi-relay-plugin",
+      "tags": [
+        "provider",
+        "integration",
+        "ui"
+      ]
     }
   ]
 }
