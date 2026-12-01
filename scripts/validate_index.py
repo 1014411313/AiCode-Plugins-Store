@@ -86,6 +86,15 @@ def semver_key(version):
     return (int(major), int(minor), int(patch), 0, identifiers)
 
 
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"JSON 字段重复: {key!r}")
+        result[key] = value
+    return result
+
+
 def load_index(path):
     if not path.is_file():
         error(f"找不到 {path}")
@@ -94,8 +103,8 @@ def load_index(path):
         error(f"{path.name} 超过 2 MiB")
         return None
     try:
-        index = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        index = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    except (ValueError, RecursionError) as exc:
         error(f"{path.name} 不是合法 JSON: {exc}")
         return None
     if not isinstance(index, dict):
@@ -123,6 +132,60 @@ def validate_schema(index, schema_path):
     for issue in sorted(validator.iter_errors(index), key=lambda e: list(e.absolute_path)):
         path = "/".join(str(part) for part in issue.absolute_path) or "(root)"
         error(f"schema: {path}: {issue.message}")
+
+
+def plugins_by_id(index, source):
+    plugins = {}
+    for plugin in index["plugins"]:
+        plugin_id = plugin.get("id") if isinstance(plugin, dict) else None
+        if not isinstance(plugin_id, str) or not plugin_id:
+            error(f"{source}: 插件条目缺少合法 id")
+        elif plugin_id in plugins:
+            error(f"{source}: 插件 ID 重复: {plugin_id}")
+        else:
+            plugins[plugin_id] = plugin
+    return plugins
+
+
+def same_plugin(old, new):
+    if old != new:
+        return False
+    # 客户端按字典的顺序选择回退语言。
+    return all(
+        not isinstance(new[field], dict) or list(old[field]) == list(new[field])
+        for field in ("name", "description")
+    )
+
+
+def changed_plugins(base, current):
+    for plugin_id in sorted(base.keys() - current.keys()):
+        error(f"{plugin_id}: 上架 PR 不允许删除插件或更改 ID，请联系商店维护者")
+    changed = []
+    for plugin_id, plugin in current.items():
+        old = base.get(plugin_id)
+        if old is not None:
+            if same_plugin(old, plugin):
+                continue
+            old_repository = parse_repository(old.get("repository"))
+            new_repository = parse_repository(plugin["repository"])
+            if old_repository is None or new_repository is None or (
+                tuple(part.lower() for part in old_repository)
+                != tuple(part.lower() for part in new_repository)
+            ):
+                error(f"{plugin_id}: 上架 PR 不允许更换源码仓库，请联系商店维护者")
+                continue
+        changed.append(plugin)
+    if len(changed) > 1:
+        error(f"一个上架 PR 最多只能新增或更新一个插件，本次涉及 {len(changed)} 个，请拆分 PR")
+        return []
+    if changed:
+        plugin_id = changed[0]["id"]
+        is_new = plugin_id not in base
+        if is_new and plugin_id != next(reversed(current)):
+            error(f"{plugin_id}: 新增插件必须添加到 plugins 数组末尾")
+            return []
+        print(f"{'新增' if is_new else '更新'}: {plugin_id}")
+    return changed
 
 
 def api_headers():
@@ -155,10 +218,14 @@ def api_get(path):
 def parse_repository(url):
     if not isinstance(url, str):
         return None
-    match = REPOSITORY.match(url)
+    match = REPOSITORY.fullmatch(url)
     if not match:
         return None
-    return match.group(1), match.group(2).removesuffix(".git")
+    owner, repo = match.groups()
+    repo = repo.removesuffix(".git")
+    if owner in (".", "..") or repo in ("", ".", ".."):
+        return None
+    return owner, repo
 
 
 def asset_name(plugin_id, version):
@@ -283,7 +350,7 @@ def check_manifest(plugin, manifest, version):
     )
 
 
-def check_plugin(plugin):
+def check_plugin(plugin, pr_author_id=None):
     plugin_id = plugin.get("id")
     if not isinstance(plugin_id, str) or not plugin_id:
         error("插件条目缺少合法 id")
@@ -298,9 +365,19 @@ def check_plugin(plugin):
         return
     owner, repo = repository
     try:
-        if api_get(f"/repos/{owner}/{repo}") is None:
+        repository_info = api_get(f"/repos/{owner}/{repo}")
+        if repository_info is None:
             error(f"{plugin_id}: {owner}/{repo} 仓库不存在或不可访问")
             return
+        if pr_author_id is not None:
+            full_name = repository_info["full_name"]
+            if full_name.lower() != f"{owner}/{repo}".lower():
+                error(f"{plugin_id}: 仓库已迁移或更名，当前地址为 {full_name}，请联系商店维护者")
+                return
+            repository_owner = repository_info["owner"]
+            if repository_owner["type"] != "User" or repository_owner["id"] != pr_author_id:
+                error(f"{plugin_id}: PR 作者必须是 {full_name} 的个人仓库所有者")
+                return
         if version:
             releases = api_get(f"/repos/{owner}/{repo}/releases?per_page=100")
             releases = releases if isinstance(releases, list) else []
@@ -330,22 +407,42 @@ def check_plugin(plugin):
         error(f"{plugin_id}: {exc}")
 
 
+def validate_index(index_path, schema_path, base_path, pr_author_id):
+    index = load_index(index_path)
+    if index is None:
+        return 0
+    validate_schema(index, schema_path)
+    current = plugins_by_id(index, "索引")
+    base = load_index(base_path) if base_path is not None else None
+    if errors:
+        return 0
+    if base is not None:
+        base_plugins = plugins_by_id(base, "目标分支索引")
+        if errors:
+            return 0
+        plugins = changed_plugins(base_plugins, current)
+    else:
+        plugins = current.values()
+    if errors:
+        return 0
+    for plugin in plugins:
+        check_plugin(plugin, pr_author_id)
+    return len(plugins)
+
+
 def main():
     parser = argparse.ArgumentParser(description="校验 AiCode 插件索引")
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX)
     parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
+    parser.add_argument("--base-index", type=Path, help="PR 目标分支的索引文件")
+    parser.add_argument("--pr-author-id", type=int, help="GitHub 事件中的 PR 作者账号 ID")
     args = parser.parse_args()
+    if (args.base_index is None) != (args.pr_author_id is None):
+        parser.error("--base-index 和 --pr-author-id 必须一起使用")
+    if args.pr_author_id is not None and args.pr_author_id <= 0:
+        parser.error("--pr-author-id 必须是正整数")
 
-    index = load_index(args.index)
-    if index is None:
-        print(f"\n发现 {len(errors)} 个错误")
-        return 1
-    validate_schema(index, args.schema)
-    for plugin in index.get("plugins", []):
-        if isinstance(plugin, dict):
-            check_plugin(plugin)
-        else:
-            error("plugins 数组项必须是对象")
+    count = validate_index(args.index, args.schema, args.base_index, args.pr_author_id)
 
     print()
     if warnings:
@@ -353,7 +450,10 @@ def main():
     if errors:
         print(f"发现 {len(errors)} 个错误")
         return 1
-    print(f"索引校验通过，共 {len(index.get('plugins', []))} 个插件")
+    if args.base_index is not None:
+        print(f"PR 索引校验通过，验证 {count} 个新增或更新插件")
+    else:
+        print(f"索引校验通过，共 {count} 个插件")
     return 0
 
 
