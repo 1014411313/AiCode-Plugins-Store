@@ -259,6 +259,27 @@
       "version": "0.1.1"
     },
     {
+      "id": "jieapi.newapi-gateway",
+      "name": {
+        "default": "New API Gateway",
+        "zh-CN": "New API 网关"
+      },
+      "description": {
+        "default": "Runs New API (QuantumNous/new-api) inside the container, registers it as an OpenAI-compatible provider, and opens New API's own web console for channels and tokens.",
+        "zh-CN": "在容器内运行 New API（QuantumNous/new-api），自动注册为 OpenAI 兼容提供商，并提供 New API 自带网页控制台，用来配置渠道与创建令牌。"
+      },
+      "author": "jieapi",
+      "repository": "https://github.com/jieapi/aicode-plugins",
+      "logo": "https://raw.githubusercontent.com/jieapi/aicode-plugins/main/newapi-gateway/icons/icon.png",
+      "license": "MIT",
+      "tags": [
+        "provider",
+        "tool",
+        "ui"
+      ],
+      "version": "0.1.0"
+    },
+    {
       "id": "jieapi.github",
       "name": {
         "default": "GitHub",
