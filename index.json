@@ -482,6 +482,27 @@
         "ui"
       ],
       "version": "1.17.2"
+    },
+    {
+      "id": "mo-557.aicode-fairy-pet",
+      "name": {
+        "default": "Fairy Pet",
+        "zh-CN": "Fairy 桌宠"
+      },
+      "description": {
+        "default": "A floating fairy pet ported from dsh-pet-fairy: a hand-drawn eye that blinks, glances around and turns drowsy while AiCode is working, with palette switching and AI tools.",
+        "zh-CN": "从 dsh-pet-fairy 移植的悬浮桌宠：手绘眼睛会眨眼、张望，AiCode 工作时半睁眼并带扫描光；支持五套配色、贴边吸附与 AI 工具控制。"
+      },
+      "author": "mo-557",
+      "repository": "https://github.com/mo-557520/aicode-fairy-pet",
+      "logo": "https://raw.githubusercontent.com/mo-557520/aicode-fairy-pet/main/icons/icon.png",
+      "homepage": "https://github.com/mo-557520/aicode-fairy-pet",
+      "license": "MIT",
+      "tags": [
+        "ui",
+        "tool"
+      ],
+      "version": "0.12.7"
     }
   ]
 }
