@@ -524,6 +524,25 @@
         "integration"
       ],
       "version": "0.1.0"
+    },
+    {
+      "id": "jieapi.vue-language",
+      "name": {
+        "default": "Vue Language",
+        "zh-CN": "Vue 高亮"
+      },
+      "description": {
+        "default": "Adds Vue single-file component syntax highlighting: template HTML, script (JS/TS), style (CSS), Vue directives and interpolations.",
+        "zh-CN": "为 Vue 单文件组件提供语法高亮：template HTML、script（JS/TS）、style（CSS），以及 Vue 指令与插值。"
+      },
+      "author": "jieapi",
+      "repository": "https://github.com/jieapi/aicode-plugins",
+      "logo": "https://raw.githubusercontent.com/jieapi/aicode-plugins/main/vue-language/icons/icon.png",
+      "license": "MIT",
+      "tags": [
+        "other"
+      ],
+      "version": "1.0.0"
     }
   ]
 }
