@@ -503,6 +503,27 @@
         "tool"
       ],
       "version": "0.12.7"
+    },
+    {
+      "id": "jieapi.kilo-gateway",
+      "name": {
+        "default": "Kilo Gateway",
+        "zh-CN": "Kilo 网关"
+      },
+      "description": {
+        "default": "Connects Kilo AI Gateway (ai-gateway.kilo.ai) as an OpenAI-compatible provider, scans free models on startup and registers them automatically.",
+        "zh-CN": "把 Kilo AI Gateway（ai-gateway.kilo.ai）接入为 OpenAI 兼容提供商，插件启动时扫描免费模型并自动注册。免费模型可匿名使用，填写 Kilo API Key 后走账号额度。"
+      },
+      "author": "jieapi",
+      "repository": "https://github.com/jieapi/aicode-plugins",
+      "logo": "https://raw.githubusercontent.com/jieapi/aicode-plugins/main/kilo-gateway/icons/icon.png",
+      "homepage": "https://github.com/jieapi/aicode-plugins",
+      "license": "MIT",
+      "tags": [
+        "provider",
+        "integration"
+      ],
+      "version": "0.1.0"
     }
   ]
 }
