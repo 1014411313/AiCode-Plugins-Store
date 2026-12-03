@@ -518,7 +518,7 @@
       "logo": "https://raw.githubusercontent.com/jieapi/aicode-plugins/main/vue-language/icons/icon.png",
       "license": "MIT",
       "tags": [
-        "editor"
+        "other"
       ],
       "version": "1.0.0",
       "min_plugin_api_version": "1.1.0"
