@@ -529,18 +529,19 @@
         "zh-CN": "DS Harness Remote"
       },
       "description": {
-        "default": "AiCode controller for DS Harness Remote: connect to your authorized DSH host to browse workspaces and continue conversations. By arsnyeon (AiCode port) and liguobao (upstream). Requires Node.js 22.13+ in the local AiCode container.",
-        "zh": "在 AiCode 中连接同账号的 DSH 主机，选择工作区、查看历史并继续对话。作者：arsnyeon（AiCode 适配）、liguobao（原作者）。本地容器需 Node.js 22.13 或更高版本。"
+        "default": "A remote access solution built on the DeepSeek Harness plugin mechanism. Over a low-latency, end-to-end encrypted P2P network it lets you reach DSH, CodeX, Cursor, Claude Code and other workspaces on your own devices from PC, mobile and Web at any time. AiCode port by arsnyeon; original plugin by liguobao (upstream).",
+        "zh": "基于 DeepSeek Harness 插件机制构建的远程访问方案，通过低延迟、端到端加密的 P2P 网络，支持使用 PC、移动端和 Web 随时访问本地设备上的 DSH、CodeX、Cursor、Claude Code 等工作区。"
       },
       "author": "arsnyeon",
       "repository": "https://github.com/arsnyeon/ds-harness-remote-aicode",
+      "logo": "https://raw.githubusercontent.com/arsnyeon/ds-harness-remote-aicode/main/icon.png",
       "license": "MIT",
       "tags": [
         "tool",
         "ui",
         "integration"
       ],
-      "version": "0.2.8"
+      "version": "0.2.9"
     }
   ]
 }
