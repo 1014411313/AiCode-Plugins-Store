@@ -48,7 +48,9 @@
 | `license` | string | 否 | 许可证标识，例如 `MIT` |
 | `tags` | array | 否 | 分类标签；填写时 1–4 个且不可重复 |
 | `version` | string | 否 | 当前版本，SemVer，不能以 `v` 开头；未填写时默认最新版 |
-| `min_app_version` | string | 否 | 最低兼容的 App 版本，SemVer 格式 |
+| `min_plugin_api_version` | string | 否 | 最低插件接口版本，SemVer 格式；与宿主实现的插件接口版本比较，未填写时不限 |
+
+`min_app_version` 已废弃，App 不再读取；请改用 `min_plugin_api_version`。
 
 `tags` 可选值：
 
@@ -80,7 +82,7 @@
       "license": "MIT",
       "tags": ["tool"],
       "version": "1.0.0",
-      "min_app_version": "1.14.0"
+      "min_plugin_api_version": "1.1.0"
     }
   ]
 }

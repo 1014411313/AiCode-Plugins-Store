@@ -97,7 +97,7 @@
           }
         },
         "version": { "$ref": "#/$defs/semver" },
-        "min_app_version": { "$ref": "#/$defs/semver" }
+        "min_plugin_api_version": { "$ref": "#/$defs/semver" }
       }
     }
   }
