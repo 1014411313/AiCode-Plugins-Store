@@ -521,6 +521,26 @@
         "other"
       ],
       "version": "1.0.0"
+    },
+    {
+      "id": "arsnyeon.ds-harness-remote",
+      "name": {
+        "default": "DS Harness Remote",
+        "zh-CN": "DS Harness Remote"
+      },
+      "description": {
+        "default": "AiCode controller for DS Harness Remote: connect to your authorized DSH host to browse workspaces and continue conversations. By arsnyeon (AiCode port) and liguobao (upstream). Requires Node.js 22.13+ in the local AiCode container.",
+        "zh": "在 AiCode 中连接同账号的 DSH 主机，选择工作区、查看历史并继续对话。作者：arsnyeon（AiCode 适配）、liguobao（原作者）。本地容器需 Node.js 22.13 或更高版本。"
+      },
+      "author": "arsnyeon",
+      "repository": "https://github.com/arsnyeon/ds-harness-remote-aicode",
+      "license": "MIT",
+      "tags": [
+        "tool",
+        "ui",
+        "integration"
+      ],
+      "version": "0.2.8"
     }
   ]
 }
