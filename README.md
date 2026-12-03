@@ -54,7 +54,7 @@
 
 `tags` 可选值：
 
-`provider`、`tool`、`skill`、`agent`、`mcp`、`ui`、`integration`、`other`。
+`provider`、`tool`、`skill`、`agent`、`mcp`、`ui`、`integration`、`editor`、`other`。
 
 ### 本地化文本
 

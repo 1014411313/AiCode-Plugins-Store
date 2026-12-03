@@ -92,6 +92,7 @@
               "mcp",
               "ui",
               "integration",
+              "editor",
               "other"
             ]
           }
