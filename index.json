@@ -63,8 +63,8 @@
     {
       "id": "wxichen.guizang-design",
       "name": {
-        "default": "Guizang Design",
-        "zh-CN": "歸藏设计"
+        "default": "Design Studio",
+        "zh-CN": "设计工坊"
       },
       "description": {
         "default": "Port of the guizang-design DSH plugin: web decks, social cards, page layout, de-AI editing and a voice profile, sharing one design system, plus a work library that keeps every piece you deliver.",
@@ -80,7 +80,7 @@
         "ui",
         "tool"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "id": "jieapi.cpa-gateway",
