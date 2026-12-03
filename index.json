@@ -47,8 +47,8 @@
         "zh-CN": "AiCode 桌宠"
       },
       "description": {
-        "default": "A floating desktop pet adapted from dsh-pet for AiCode. It plays transparent animations, reacts to AiCode runs, speaks lines generated from a persona, and can be controlled by AI tools.",
-        "zh-CN": "将 dsh-pet 适配到 AiCode 的悬浮桌宠：播放透明动画、响应 AiCode 运行状态、按人设生成台词，并支持 AI 工具控制与摸头喂食互动。"
+        "default": "A floating desktop pet for AiCode with canvas-rendered alpha animations. Follows your agent's activity with mood, sleep, and 106 animations (15 bundled, the rest downloadable). Speech is voiced through your configured TTS.",
+        "zh-CN": "AiCode 悬浮桌宠：canvas 逐帧渲染透明动画，跟随 AI 运行状态联动心情与睡眠，共 106 个动作（内置 15 个，其余按需下载）。台词通过已配置的 TTS 以语音播出。"
       },
       "author": "wxichen",
       "repository": "https://github.com/wxichen/aicode-plugins",
@@ -58,7 +58,7 @@
         "ui",
         "other"
       ],
-      "version": "0.10.0"
+      "version": "1.0.0"
     },
     {
       "id": "wxichen.guizang-design",
