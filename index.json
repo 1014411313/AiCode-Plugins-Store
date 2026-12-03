@@ -462,28 +462,6 @@
       "version": "1.0.1"
     },
     {
-      "id": "xsd999333sensei.github",
-      "name": {
-        "default": "GitHub",
-        "zh-CN": "GitHub"
-      },
-      "description": {
-        "default": "A GitHub client inside AiCode following GitHub's Primer design: browse repos and files, edit and commit, read full commit diffs, open issues and pull requests with comments. Needs only a username and a personal access token.",
-        "zh-CN": "遵循 GitHub Primer 设计规范的 GitHub 客户端：浏览仓库与文件、直接编辑并提交、查看完整提交 diff、打开 Issue/PR 并评论。只需账号名与个人访问令牌。"
-      },
-      "author": "xsd999333sensei",
-      "repository": "https://github.com/xsd999333sensei/aicode-github-plugin",
-      "logo": "https://raw.githubusercontent.com/xsd999333sensei/aicode-github-plugin/main/icons/logo.png",
-      "homepage": "https://github.com/xsd999333sensei/aicode-github-plugin",
-      "license": "MIT",
-      "tags": [
-        "integration",
-        "tool",
-        "ui"
-      ],
-      "version": "1.17.2"
-    },
-    {
       "id": "mo-557.aicode-fairy-pet",
       "name": {
         "default": "Fairy Pet",
