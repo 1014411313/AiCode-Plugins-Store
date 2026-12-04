@@ -74,7 +74,7 @@
       "repository": "https://github.com/wxichen/aicode-plugins",
       "logo": "https://raw.githubusercontent.com/wxichen/aicode-plugins/main/guizang-design/assets/icon.png",
       "homepage": "https://github.com/wxichen/aicode-plugins/tree/main/guizang-design",
-      "license": "AGPL-3.0",
+      "license": "AGPL-3.0-only",
       "tags": [
         "skill",
         "ui",
