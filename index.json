@@ -566,6 +566,27 @@
       ],
       "version": "1.6.0",
       "min_plugin_api_version": "1.0.0"
+    },
+    {
+      "id": "mo-557.aicode-miyou-pet",
+      "name": {
+        "default": "Miyou Pet",
+        "zh-CN": "米游桌宠"
+      },
+      "description": {
+        "default": "A floating desktop pet for AiCode: a hand-drawn eye that blinks, glances around, sleeps when idle and turns drowsy with a scan light while AI works. The body can be Fairy or the official Paimon artwork; it shows run status in a bubble, reacts to taps and drags with edge snapping and fling inertia, and supports six palettes, size and motion tweaks, an editable line library and AI tools.",
+        "zh-CN": "米游桌宠：AiCode 悬浮桌宠，手绘眼睛会眨眼、张望，闲置时入睡，AI 工作时半睁眼并带扫描光；本体可选 Fairy 或派蒙官方立绘。气泡显示思考、工具调用、重试与完成状态，支持点击互动、拖动贴边与惯性甩出，以及六套配色、尺寸与浮动调节、可编辑台词库和 AI 工具控制。"
+      },
+      "author": "mo-557",
+      "repository": "https://github.com/mo-557520/aicode-fairy-pet",
+      "logo": "https://raw.githubusercontent.com/mo-557520/aicode-fairy-pet/main/icons/icon.png",
+      "homepage": "https://github.com/mo-557520/aicode-fairy-pet",
+      "license": "MIT",
+      "tags": [
+        "ui",
+        "tool"
+      ],
+      "version": "0.13.0"
     }
   ]
 }
