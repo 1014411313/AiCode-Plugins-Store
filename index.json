@@ -588,6 +588,25 @@
       ],
       "version": "1.0.1",
       "min_plugin_api_version": "1.0.0"
+    },
+    {
+      "id": "plan.planfirst",
+      "name": {
+        "default": "Plan First",
+        "zh-CN": "先问后做"
+      },
+      "description": {
+        "default": "Force every development request through plan-first workflow: propose a plan, ask clarifying questions with selectable options, and only touch files after explicit approval.",
+        "zh-CN": "把「先给方案 → 结构化反问 → 用户同意 → 才开始执行」固化为强制流程：未获批准前拦截写文件与跑命令，每轮对话自动复位批准状态。"
+      },
+      "author": "mira-dawn",
+      "repository": "https://github.com/Mira-dawn/CE",
+      "license": "MIT",
+      "tags": [
+        "tool"
+      ],
+      "version": "1.1.1",
+      "min_plugin_api_version": "1.1.0"
     }
   ]
 }
