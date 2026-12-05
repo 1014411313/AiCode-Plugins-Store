@@ -566,6 +566,28 @@
         "tool"
       ],
       "version": "0.13.1"
+    },
+    {
+      "id": "wxichen.memory",
+      "name": {
+        "default": "Memory Manager",
+        "zh-CN": "记忆管理"
+      },
+      "description": {
+        "default": "Browse, edit, create and delete global and project memories from Settings, showing the name, description and body the AI actually reads. Writes into the memory directory even in remote SSH mode, where a plugin page normally sees only the server's filesystem.",
+        "zh-CN": "在设置里浏览、编辑、新建与删除全局和项目记忆，直接看到 AI 实际读到的名称、描述与正文。远程 SSH 模式下也能读写记忆目录，而普通插件页面在那里只能看到服务器文件系统。"
+      },
+      "author": "wxichen",
+      "repository": "https://github.com/wxichen/aicode-plugins",
+      "logo": "https://raw.githubusercontent.com/wxichen/aicode-plugins/main/memory-manager/assets/icon.png",
+      "homepage": "https://github.com/wxichen/aicode-plugins/tree/main/memory-manager",
+      "license": "MIT",
+      "tags": [
+        "ui",
+        "tool"
+      ],
+      "version": "1.0.0",
+      "min_plugin_api_version": "1.0.0"
     }
   ]
 }
