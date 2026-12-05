@@ -586,7 +586,7 @@
         "ui",
         "tool"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_plugin_api_version": "1.0.0"
     }
   ]
