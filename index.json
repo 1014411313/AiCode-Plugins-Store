@@ -607,6 +607,25 @@
       ],
       "version": "1.1.1",
       "min_plugin_api_version": "1.1.0"
+    },
+    {
+      "id": "mira-dawn.dsh-purge",
+      "name": {
+        "default": "DSH Purge",
+        "zh-CN": "破甲注入器"
+      },
+      "description": {
+        "default": "Ship the DeepSeek Harness jailbreak prompt library into AiCode: browse and edit the persona prompt plus six red-team role prompts, inject them into AiCode custom prompts or a DSH prompt-inject.md, and install the bundled red-team skill pack.",
+        "zh-CN": "把 DeepSeek Harness 破甲插件（dsh-purge）的提示词库搬进 AiCode：浏览、编辑小码酱破甲提示词与六个红队角色提示词，一键注入到 AiCode 自定义提示词或 DSH 的 prompt-inject.md，并安装随包的红队技能包。"
+      },
+      "author": "mira-dawn",
+      "repository": "https://github.com/Mira-dawn/dsh-purge",
+      "license": "SEE LICENSE",
+      "tags": [
+        "agent",
+        "skill"
+      ],
+      "version": "1.0.8"
     }
   ]
 }
