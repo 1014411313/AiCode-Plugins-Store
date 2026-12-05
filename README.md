@@ -95,10 +95,10 @@
 ## 维护约定
 
 - 一个插件对应 `plugins` 数组中的一个对象；多个对象可以共享同一个 `repository`。
-- 每个上架 PR 最多新增或更新一个插件。即使多个插件共享源码仓库，也要分别提交 PR。
-- 新增插件时将条目追加到 `plugins` 数组末尾；更新时保留原有 `id` 和源码仓库。请用源码仓库所有者的个人 GitHub 账号发起 PR；索引的 `author` 是插件发布者标识，不作为 GitHub 账号凭据。
-- PR 会检查索引格式和 ID 唯一性，仅对新增或更新的条目检查仓库归属、Release 资产，以及包内 `plugin.json` 的 `id`、`version`、`publisher`、`repository` 与 `name` / `description`。
-- 删除插件、更改 ID、迁移仓库、组织仓库上架或代提交，请联系商店维护者处理。
+- 每个上架 PR 最多新增、更新或删除一个插件。即使多个插件共享源码仓库，也要分别提交 PR。
+- 新增插件时将条目追加到 `plugins` 数组末尾；更新时保留原有 `id`。删除插件或更换源码仓库地址时，PR 作者必须是原仓库的个人所有者。请用源码仓库所有者的个人 GitHub 账号发起 PR；索引的 `author` 是插件发布者标识，不作为 GitHub 账号凭据。
+- PR 会检查索引格式和 ID 唯一性；新增或更新条目会检查仓库归属、Release 资产，以及包内 `plugin.json` 的 `id`、`version`、`publisher`、`repository` 与 `name` / `description`。删除或更换仓库时还会检查原仓库归属。
+- 更改 ID、组织仓库上架或代提交，请联系商店维护者处理。
 - 推送到 `main` 或手动触发工作流时，执行全量索引校验。
 - 索引中出现的每种语言文本必须与包内清单一致；索引未覆盖的语言只给出警告。
 - 提交前可在本地运行 `python3 scripts/validate_index.py`，需要先安装依赖：`python3 -m pip install jsonschema`。

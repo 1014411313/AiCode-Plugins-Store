@@ -157,35 +157,33 @@ def same_plugin(old, new):
     )
 
 
+def repository_key(entry):
+    repository = parse_repository(entry.get("repository"))
+    return tuple(part.lower() for part in repository) if repository else None
+
+
 def changed_plugins(base, current):
-    for plugin_id in sorted(base.keys() - current.keys()):
-        error(f"{plugin_id}: 上架 PR 不允许删除插件或更改 ID，请联系商店维护者")
+    removed = [base[plugin_id] for plugin_id in sorted(base.keys() - current.keys())]
     changed = []
     for plugin_id, plugin in current.items():
         old = base.get(plugin_id)
-        if old is not None:
-            if same_plugin(old, plugin):
-                continue
-            old_repository = parse_repository(old.get("repository"))
-            new_repository = parse_repository(plugin["repository"])
-            if old_repository is None or new_repository is None or (
-                tuple(part.lower() for part in old_repository)
-                != tuple(part.lower() for part in new_repository)
-            ):
-                error(f"{plugin_id}: 上架 PR 不允许更换源码仓库，请联系商店维护者")
-                continue
+        if old is not None and same_plugin(old, plugin):
+            continue
         changed.append(plugin)
-    if len(changed) > 1:
-        error(f"一个上架 PR 最多只能新增或更新一个插件，本次涉及 {len(changed)} 个，请拆分 PR")
-        return []
+    total = len(removed) + len(changed)
+    if total > 1:
+        error(f"一个上架 PR 最多只能新增、更新或删除一个插件，本次涉及 {total} 个，请拆分 PR")
+        return [], []
     if changed:
         plugin_id = changed[0]["id"]
         is_new = plugin_id not in base
         if is_new and plugin_id != next(reversed(current)):
             error(f"{plugin_id}: 新增插件必须添加到 plugins 数组末尾")
-            return []
+            return [], []
         print(f"{'新增' if is_new else '更新'}: {plugin_id}")
-    return changed
+    elif removed:
+        print(f"删除: {removed[0]['id']}")
+    return changed, removed
 
 
 def api_headers():
@@ -350,6 +348,28 @@ def check_manifest(plugin, manifest, version):
     )
 
 
+def check_previous_repository_owner(plugin, pr_author_id):
+    if pr_author_id is None:
+        return
+    plugin_id = plugin.get("id")
+    repository = parse_repository(plugin.get("repository"))
+    if repository is None:
+        error(f"{plugin_id}: 原 repository 不是 GitHub 仓库地址")
+        return
+    owner, repo = repository
+    try:
+        repository_info = api_get(f"/repos/{owner}/{repo}")
+    except RuntimeError as exc:
+        error(f"{plugin_id}: {exc}")
+        return
+    if not isinstance(repository_info, dict):
+        error(f"{plugin_id}: 原仓库 {owner}/{repo} 不存在或不可访问")
+        return
+    repository_owner = repository_info.get("owner") or {}
+    if repository_owner.get("type") != "User" or repository_owner.get("id") != pr_author_id:
+        error(f"{plugin_id}: PR 作者必须是原仓库 {owner}/{repo} 的个人仓库所有者")
+
+
 def check_plugin(plugin, pr_author_id=None):
     plugin_id = plugin.get("id")
     if not isinstance(plugin_id, str) or not plugin_id:
@@ -370,13 +390,16 @@ def check_plugin(plugin, pr_author_id=None):
             error(f"{plugin_id}: {owner}/{repo} 仓库不存在或不可访问")
             return
         if pr_author_id is not None:
-            full_name = repository_info["full_name"]
-            if full_name.lower() != f"{owner}/{repo}".lower():
-                error(f"{plugin_id}: 仓库已迁移或更名，当前地址为 {full_name}，请联系商店维护者")
+            repository_owner = repository_info.get("owner") or {}
+            if repository_owner.get("type") != "User" or repository_owner.get("id") != pr_author_id:
+                error(f"{plugin_id}: PR 作者必须是 {owner}/{repo} 的个人仓库所有者")
                 return
-            repository_owner = repository_info["owner"]
-            if repository_owner["type"] != "User" or repository_owner["id"] != pr_author_id:
-                error(f"{plugin_id}: PR 作者必须是 {full_name} 的个人仓库所有者")
+            full_name = repository_info.get("full_name", f"{owner}/{repo}")
+            if full_name.lower() != f"{owner}/{repo}".lower():
+                error(
+                    f"{plugin_id}: 仓库已迁移或更名，请在本次 PR 中将 repository 更新为 "
+                    f"https://github.com/{full_name}"
+                )
                 return
         if version:
             releases = api_get(f"/repos/{owner}/{repo}/releases?per_page=100")
@@ -420,14 +443,22 @@ def validate_index(index_path, schema_path, base_path, pr_author_id):
         base_plugins = plugins_by_id(base, "目标分支索引")
         if errors:
             return 0
-        plugins = changed_plugins(base_plugins, current)
+        plugins, removed = changed_plugins(base_plugins, current)
+        if errors:
+            return 0
+        for old in removed:
+            check_previous_repository_owner(old, pr_author_id)
+        for plugin in plugins:
+            old = base_plugins.get(plugin["id"])
+            if old is not None and repository_key(old) != repository_key(plugin):
+                check_previous_repository_owner(old, pr_author_id)
+        if errors:
+            return 0
     else:
-        plugins = current.values()
-    if errors:
-        return 0
+        plugins, removed = list(current.values()), []
     for plugin in plugins:
         check_plugin(plugin, pr_author_id)
-    return len(plugins)
+    return len(plugins) + len(removed)
 
 
 def main():
@@ -451,7 +482,7 @@ def main():
         print(f"发现 {len(errors)} 个错误")
         return 1
     if args.base_index is not None:
-        print(f"PR 索引校验通过，验证 {count} 个新增或更新插件")
+        print(f"PR 索引校验通过，验证 {count} 个新增、更新或删除的插件")
     else:
         print(f"索引校验通过，共 {count} 个插件")
     return 0

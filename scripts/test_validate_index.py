@@ -45,7 +45,8 @@ class ValidateIndexTest(unittest.TestCase):
     def run_validator(self):
         return validator.validate_index(self.current, validator.DEFAULT_SCHEMA, self.base, self.author_id)
 
-    def mock_release(self, *plugins):
+    def mock_release(self, *plugins, repositories=None):
+        repositories = repositories or {}
         packages = {}
         for entry in plugins:
             manifest = {
@@ -61,7 +62,16 @@ class ValidateIndexTest(unittest.TestCase):
                 archive.writestr("plugin.json", json.dumps(manifest))
             packages[f"{entry['id']}_{entry['version']}.zip"] = data.getvalue()
         releases = [{"assets": [{"name": name} for name in packages]}]
-        self.api.side_effect = lambda path: releases if "/releases?" in path else self.repository
+
+        def api_get(path):
+            if "/releases?" in path:
+                return releases
+            for name, info in repositories.items():
+                if path == f"/repos/{name}":
+                    return info
+            return self.repository
+
+        self.api.side_effect = api_get
         self.download.side_effect = lambda asset, _: packages[asset["name"]]
 
     def test_single_new_plugin(self):
@@ -111,7 +121,7 @@ class ValidateIndexTest(unittest.TestCase):
             with self.subTest(kind=kind):
                 validator.errors.clear()
                 self.assertEqual(self.validate(base, current), 0)
-                self.assertIn("最多只能新增或更新一个插件，本次涉及 2 个", validator.errors[0])
+                self.assertIn("最多只能新增、更新或删除一个插件，本次涉及 2 个", validator.errors[0])
                 self.api.assert_not_called()
                 self.download.assert_not_called()
 
@@ -160,11 +170,40 @@ class ValidateIndexTest(unittest.TestCase):
         self.assertIn("仓库已迁移或更名", validator.errors[0])
         self.download.assert_not_called()
 
-    def test_existing_plugin_cannot_change_repository(self):
-        old = plugin("publisher.first", "https://github.com/Other/plugins")
-        self.validate([old], [plugin(old["id"])])
-        self.assertIn("不允许更换源码仓库", validator.errors[0])
-        self.api.assert_not_called()
+    def test_owner_can_change_repository(self):
+        old = plugin("publisher.first", "https://github.com/OldOwner/plugins")
+        updated = dict(old, repository="https://github.com/Owner/plugins", version="1.1.0")
+        old_repository = {"full_name": "OldOwner/plugins", "owner": {"type": "User", "id": 1234}}
+        self.mock_release(updated, repositories={"OldOwner/plugins": old_repository})
+
+        self.assertEqual(self.validate([old], [updated]), 1)
+        self.assertEqual(validator.errors, [])
+        self.assertIn("更新: publisher.first", self.output.getvalue())
+        self.api.assert_any_call("/repos/OldOwner/plugins")
+        self.api.assert_any_call("/repos/Owner/plugins")
+        self.download.assert_called_once()
+
+    def test_non_owner_cannot_change_repository(self):
+        old = plugin("publisher.first", "https://github.com/OldOwner/plugins")
+        updated = dict(old, repository="https://github.com/Owner/plugins", version="1.1.0")
+        old_repository = {"full_name": "OldOwner/plugins", "owner": {"type": "User", "id": 5678}}
+        self.mock_release(updated, repositories={"OldOwner/plugins": old_repository})
+
+        self.validate([old], [updated])
+        self.assertIn("PR 作者必须是原仓库 OldOwner/plugins 的个人仓库所有者", validator.errors[0])
+        self.api.assert_called_once_with("/repos/OldOwner/plugins")
+        self.download.assert_not_called()
+
+    def test_repository_change_requires_ownership_of_new_repository(self):
+        old = plugin("publisher.first", "https://github.com/OldOwner/plugins")
+        updated = dict(old, repository="https://github.com/Owner/plugins", version="1.1.0")
+        old_repository = {"full_name": "OldOwner/plugins", "owner": {"type": "User", "id": 1234}}
+        self.repository = {"full_name": "Owner/plugins", "owner": {"type": "User", "id": 5678}}
+        self.mock_release(updated, repositories={"OldOwner/plugins": old_repository})
+
+        self.validate([old], [updated])
+        self.assertIn("PR 作者必须是 Owner/plugins 的个人仓库所有者", validator.errors[0])
+        self.download.assert_not_called()
 
     def test_repository_comparison_ignores_case_and_url_suffix(self):
         old = plugin("publisher.first")
@@ -175,10 +214,42 @@ class ValidateIndexTest(unittest.TestCase):
         self.assertEqual(validator.errors, [])
         self.api.assert_any_call("/repos/owner/PLUGINS")
 
+    def test_owner_can_delete_plugin(self):
+        entry = plugin("publisher.first")
+        self.api.return_value = self.repository
+
+        self.assertEqual(self.validate([entry], []), 1)
+        self.assertEqual(validator.errors, [])
+        self.assertIn("删除: publisher.first", self.output.getvalue())
+        self.api.assert_called_once_with("/repos/Owner/plugins")
+        self.download.assert_not_called()
+
+    def test_non_owner_cannot_delete_plugin(self):
+        entry = plugin("publisher.first")
+        self.api.return_value = self.repository
+        self.author_id = 5678
+
+        self.assertEqual(self.validate([entry], []), 0)
+        self.assertIn("PR 作者必须是原仓库 Owner/plugins 的个人仓库所有者", validator.errors[0])
+        self.api.assert_called_once_with("/repos/Owner/plugins")
+        self.download.assert_not_called()
+
+    def test_deleted_repository_must_be_accessible(self):
+        entry = plugin("publisher.first")
+        self.api.return_value = None
+
+        self.assertEqual(self.validate([entry], []), 0)
+        self.assertIn("原仓库 Owner/plugins 不存在或不可访问", validator.errors[0])
+        self.api.assert_called_once_with("/repos/Owner/plugins")
+
+    def test_delete_and_add_together_are_rejected(self):
+        self.validate([plugin("publisher.old")], [plugin("publisher.new")])
+        self.assertIn("本次涉及 2 个", validator.errors[0])
+        self.api.assert_not_called()
+
     def test_delete_and_rename_are_rejected(self):
         self.validate([plugin("publisher.first"), plugin("publisher.second")], [plugin("publisher.third")])
-        self.assertEqual(len(validator.errors), 2)
-        self.assertTrue(all("不允许删除插件或更改 ID" in error for error in validator.errors))
+        self.assertIn("本次涉及 3 个", validator.errors[0])
         self.api.assert_not_called()
 
     def test_duplicate_ids_are_rejected_before_fetching_releases(self):
