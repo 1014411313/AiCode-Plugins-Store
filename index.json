@@ -660,6 +660,7 @@
       },
       "author": "aiverse",
       "repository": "https://github.com/yhdmgf/aiverse-plugins",
+      "logo": "https://raw.githubusercontent.com/yhdmgf/aiverse-plugins/main/aiverse.qq-bot/logo.png",
       "license": "MIT",
       "tags": [
         "integration",
