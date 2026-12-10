@@ -630,12 +630,12 @@
     {
       "id": "wxichen.imbridge",
       "name": {
-        "default": "QQ Bot Bridge",
-        "zh-CN": "QQ 机器人桥接"
+        "default": "QQ / WeChat Bridge",
+        "zh-CN": "QQ / 微信桥接"
       },
       "description": {
-        "default": "Drive AiCode from QQ using the official bot. Fill in AppID and AppSecret from q.qq.com and the plugin connects to the QQ gateway itself - no other program, no public IP, no account-ban risk. Only the owner private chat is handled: send plain text to run AiCode sessions and get results back in the chat.",
-        "zh-CN": "用 QQ 官方机器人驱动 AiCode。在 q.qq.com 创建机器人后，把 AppID 与 AppSecret 填进插件，插件自己连 QQ 网关——不用装任何其它程序、不需要公网 IP、没有封号风险。只响应私聊。可开启智能路由：先由插件模型判断意图，问进度和闲聊直接回答不污染上下文，真要干活才交给 AiCode。"
+        "default": "Turn QQ and WeChat into AiCode channels: message the bot and it runs the task, sends the result back, and moves images and files both ways. Both support several bot accounts at once, each pinnable to one session.",
+        "zh-CN": "把 QQ 与微信接成 AiCode 的入口：私聊发消息即可执行任务，结果回传，图片与文件双向收发。QQ 与微信都能同时挂多个账号，每个账号可固定到一个会话。"
       },
       "author": "wxichen",
       "repository": "https://github.com/wxichen/aicode-plugins",
@@ -646,7 +646,7 @@
         "integration",
         "tool"
       ],
-      "version": "1.0.0"
+      "version": "1.5.3"
     },
     {
       "id": "aiverse.qq-bot",
