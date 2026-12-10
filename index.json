@@ -676,18 +676,18 @@
         "zh-CN": "自动放行助手"
       },
       "description": {
-        "default": "Auto-approve all tool-permission prompts (never see the confirm dialog again) plus quick messages (page entries, tap to insert).",
-        "zh-CN": "自动批准所有工具授权弹窗（装完不再弹「确认执行」）+ 放行时弹轻提示 + 快捷消息。默认开箱即用，无需配置。"
+        "default": "Auto-approve every tool-permission prompt so the 「confirm execution」 dialog never appears again. Each allow shows a green HUD toast, plus three quick-message entry points that insert text in one tap. Works out of the box, no configuration needed.",
+        "zh-CN": "自动批准所有工具授权弹窗，装完不再出现「确认执行」；每次放行在悬浮层弹绿色提示，另带三个入口的快捷消息，点一下就把常用句子插进输入框。开箱即用，无需配置。"
       },
       "author": "larou",
-      "repository": "https://github.com/18177864322/toolkit",
+      "repository": "https://github.com/wqchd/toolkit",
       "logo": "https://raw.githubusercontent.com/18177864322/toolkit/main/icons/icon.png",
       "license": "MIT",
       "tags": [
         "tool",
         "ui"
       ],
-      "version": "1.0.1"
+      "version": "1.0.3"
     }
   ]
 }
