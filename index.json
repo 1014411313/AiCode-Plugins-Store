@@ -690,25 +690,6 @@
       "version": "1.0.3"
     },
     {
-      "id": "dshport.plugin-market",
-      "name": {
-        "default": "芈Plugin Market·dsh移植",
-        "zh-CN": "芈可视化插件市场·dsh移植"
-      },
-      "description": {
-        "default": "Browse, inspect, and locally install plugins from this DSH-to-AiCode porting package.",
-        "zh-CN": "浏览、查看并本地安装本 DSH→AiCode 移植包中的插件。"
-      },
-      "author": "dshport",
-      "repository": "https://github.com/1014411313/spoof-proxy",
-      "homepage": "https://github.com/1014411313/spoof-proxy",
-      "license": "MIT",
-      "tags": [
-        "tool"
-      ],
-      "version": "1.0.2"
-    },
-    {
       "id": "aiverse.scientific-mode",
       "name": {
         "default": "破甲",
