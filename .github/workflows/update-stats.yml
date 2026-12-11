@@ -1,0 +1,67 @@
+name: Update plugin stats
+
+on:
+  schedule:
+    # 每日 UTC 20:00（北京时间次日 04:00）刷新插件统计
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test stats script
+        run: python3 scripts/test_update_stats.py
+      - name: Publish stats snapshot to data branch
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref=refs/heads/data
+          snapshot="$(mktemp -d "$RUNNER_TEMP/plugin-stats.XXXXXX")/stats.json"
+          previous=""
+          previous_blob=""
+          if git ls-remote --exit-code --heads origin "$ref" >/dev/null; then
+            git fetch --no-tags --depth=1 origin "$ref"
+            previous=$(git rev-parse --verify FETCH_HEAD)
+            previous_blob=$(git rev-parse --verify "$previous:stats.json")
+            if [[ $(git ls-tree "$previous") != "100644 blob $previous_blob"$'\tstats.json' ]]; then
+              echo "::error::data 分支不是独立的排行快照，停止发布"
+              exit 1
+            fi
+            git cat-file blob "$previous_blob" > "$snapshot"
+          elif [[ $? != 2 ]]; then
+            echo "::error::无法确认 data 分支状态，停止发布"
+            exit 1
+          fi
+
+          python3 scripts/update_stats.py --output "$snapshot"
+          if [[ ! -f "$snapshot" ]]; then
+            echo "没有可发布的排行快照"
+            exit 0
+          fi
+          blob=$(git hash-object -w -- "$snapshot")
+          if [[ "$blob" == "$previous_blob" ]]; then
+            echo "stats.json 无变化"
+            exit 0
+          fi
+
+          tree=$(printf '100644 blob %s\tstats.json\n' "$blob" | git mktree)
+          commit=$(git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit-tree "$tree" -m "chore(stats): refresh plugin stats")
+          git push --force-with-lease="$ref:$previous" origin "$commit:$ref"
