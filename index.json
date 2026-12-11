@@ -47,8 +47,8 @@
         "zh-CN": "AiCode 桌宠"
       },
       "description": {
-        "default": "A floating desktop pet for AiCode with canvas-rendered alpha animations. Follows your agent's activity with mood, sleep, and 106 animations (15 bundled, the rest downloadable). Speech is voiced through your configured TTS.",
-        "zh-CN": "AiCode 悬浮桌宠：canvas 逐帧渲染透明动画，跟随 AI 运行状态联动心情与睡眠，共 106 个动作（内置 15 个，其余按需下载）。台词通过已配置的 TTS 以语音播出。"
+        "default": "A floating desktop pet for AiCode: alpha animations that follow agent activity with mood and sleep, 106 clips. Shows work-status text, and speaks model-written lines via TTS or an MCP voice tool.",
+        "zh-CN": "AiCode 悬浮桌宠：透明动画跟随 AI 运行状态联动心情与睡眠，106 个动作（内置 15 个）。可在头顶或脚底显示工作状态文字，台词由模型生成并经 TTS 或 MCP 语音朗读。"
       },
       "author": "wxichen",
       "repository": "https://github.com/wxichen/aicode-plugins",
@@ -58,7 +58,7 @@
         "ui",
         "other"
       ],
-      "version": "1.1.0"
+      "version": "1.5.7"
     },
     {
       "id": "wxichen.guizang-design",
