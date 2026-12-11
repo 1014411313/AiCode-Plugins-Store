@@ -32,35 +32,43 @@ jobs:
         run: |
           set -euo pipefail
           ref=refs/heads/data
-          snapshot="$(mktemp -d "$RUNNER_TEMP/plugin-stats.XXXXXX")/stats.json"
+          workdir=$(mktemp -d "$RUNNER_TEMP/plugin-stats.XXXXXX")
+          snapshot="$workdir/stats.json"
+          state="$workdir/stats-state.json"
           previous=""
-          previous_blob=""
+          previous_tree=""
           if git ls-remote --exit-code --heads origin "$ref" >/dev/null; then
             git fetch --no-tags --depth=1 origin "$ref"
             previous=$(git rev-parse --verify FETCH_HEAD)
-            previous_blob=$(git rev-parse --verify "$previous:stats.json")
-            if [[ $(git ls-tree "$previous") != "100644 blob $previous_blob"$'\tstats.json' ]]; then
-              echo "::error::data 分支不是独立的排行快照，停止发布"
-              exit 1
+            previous_tree=$(git rev-parse "$previous^{tree}")
+            entries=$(git ls-tree "$previous_tree")
+            while IFS=$'\t' read -r entry name; do
+              case "$entry:$name" in
+                "100644 blob "*:stats.json|"100644 blob "*:stats-state.json) ;;
+                *) echo "::error::data 分支包含排行以外的文件，停止发布"; exit 1 ;;
+              esac
+            done <<< "$entries"
+            if git cat-file -e "$previous:stats-state.json" 2>/dev/null; then
+              git cat-file blob "$previous:stats-state.json" > "$state"
+              git cat-file blob "$previous:stats.json" > "$snapshot"
             fi
-            git cat-file blob "$previous_blob" > "$snapshot"
           elif [[ $? != 2 ]]; then
             echo "::error::无法确认 data 分支状态，停止发布"
             exit 1
           fi
 
-          python3 scripts/update_stats.py --output "$snapshot"
-          if [[ ! -f "$snapshot" ]]; then
+          python3 scripts/update_stats.py --output "$snapshot" --state "$state"
+          if [[ ! -f "$snapshot" || ! -f "$state" ]]; then
             echo "没有可发布的排行快照"
             exit 0
           fi
           blob=$(git hash-object -w -- "$snapshot")
-          if [[ "$blob" == "$previous_blob" ]]; then
-            echo "stats.json 无变化"
+          state_blob=$(git hash-object -w -- "$state")
+          tree=$(printf '100644 blob %s\tstats-state.json\n100644 blob %s\tstats.json\n' "$state_blob" "$blob" | git mktree)
+          if [[ "$tree" == "$previous_tree" ]]; then
+            echo "排行快照无变化"
             exit 0
           fi
-
-          tree=$(printf '100644 blob %s\tstats.json\n' "$blob" | git mktree)
           commit=$(git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit-tree "$tree" -m "chore(stats): refresh plugin stats")
