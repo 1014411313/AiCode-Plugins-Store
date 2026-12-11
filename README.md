@@ -2,7 +2,7 @@
 
 ## 概述
 
-本仓库的 `main` 分支维护 `index.json`，用于描述可用插件及其发布信息。GitHub Actions 每天北京时间 04:00 采集公开数据，把最新排行快照 `stats.json` 发布到 `data` 分支。
+本仓库的 `main` 分支维护 `index.json`，用于描述可用插件及其发布信息。GitHub Actions 每天北京时间 04:00 采集公开数据，把最新榜单 `stats.json` 和采集状态 `stats-state.json` 一起发布到 `data` 分支。
 
 插件源码与安装包不存放在本仓库。插件可以分别维护在独立仓库，也可以由多个插件共享一个 GitHub monorepo；每个插件通过源码仓库的 Release 发布自己的安装包。
 
@@ -27,11 +27,11 @@
 
 - `index.json`：插件索引的唯一数据文件。
 - `schema/index.schema.json`：索引的 JSON Schema，用于编辑器和校验工具检查格式。
-- `scripts/update_stats.py`：抓取星标与下载量、生成 `stats.json` 的脚本。
+- `scripts/update_stats.py`：采集下载量、计算趋势和推荐，分别生成榜单和采集状态。
 - `scripts/test_update_stats.py`：统计脚本的单元测试。
 - `scripts/validate_index.py`：本地与 CI 共用的校验脚本。
 - `.github/workflows/validate-index.yml`：推送到 `main` 或提交 PR 时自动校验。
-- `.github/workflows/update-stats.yml`：从 `main` 运行，读回上一次统计并发布 `data` 分支的 `stats.json`。`data` 只保留最新的一个快照提交。
+- `.github/workflows/update-stats.yml`：从 `main` 运行，读回上一次采集状态，再将两份数据文件写入同一个快照提交。`data` 只保留最新的一次快照。
 
 ## 索引格式
 
@@ -108,23 +108,22 @@
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `schema_version` | integer | 排行格式版本，固定为 `2` |
-| `generated_at` | string | 生成时间，UTC ISO 8601（如 `2026-12-11T20:00:00Z`） |
-| `order` | array | 插件 ID 的完整排序（含轮换位），ID 不重复 |
-| `plugins` | object | 以插件 `id` 为键的统计条目 |
-| `state` | object | 工作流续算状态：最近一次采样、近 28 日的增量及轮换队列，客户端忽略 |
+| `schema_version` | integer | 排行格式版本，固定为 `3` |
+| `generated_at` | string | 采样时间，UTC ISO 8601（如 `2026-12-11T20:00:00Z`） |
+| `periods` | array | 本榜单剩余的 1–4 个时段，按 `starts_at` 升序；各含时段 UTC 开始时间和有序的 0–4 个 `recommendations` 插件 ID |
+| `plugins` | object | 以插件 `id` 为键的排行条目 |
 
 ### 插件条目
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `score` | number \| null | 非负趋势分；窗口内没有有效下载增量时为 `null` |
-| `repository` | string | 可选的 GitHub `owner/repo`（小写），用于识别同 ID 更换源码仓库后的旧榜单 |
-| `stars` | integer \| null | 仓库星标，仅供统计 |
-| `downloads` | integer \| null | 最近 300 个 Release 中该插件 zip 资产的累计下载量，仅供统计 |
-| `released_at` | string \| null | 最近匹配到的 Release 发布时间 |
+| `repository` | string | GitHub `owner/repo`（小写），用于识别同 ID 更换源码仓库后的旧榜单 |
+| `recommendation` | array | 各时段的推荐优先级（百万分之一为单位的有符号整数）；按 `periods` 一一对应 |
 
-### 趋势与轮换
+`stats-state.json` 单独保存采集计数、下载增量和推荐续算状态，只供工作流下一次采集使用。App 不下载这份文件。
+
+### 趋势与推荐
 
 ```text
 日信号 = ln(1 + 当日新增下载量)
@@ -133,13 +132,16 @@
 
 - 每个插件按 GitHub Release 资产 ID 比较相邻 UTC 日、采样间隔约一天的计数。首次采样只记基线；删除旧资产、缺采日或计数回退不会变成下载突增。只有在采样间隔内新发布的资产才可从零计入。下载量会包含 CI、镜像和重复下载，不等于真实安装数。
 - 缺失日用该来源同日的中位信号补齐；整天无可比数据时用窗口内可比样本的中位信号。历史累计下载、仓库星标、发版时间都不参与评分。
-- 每天取 8 个趋势位，第 4 和第 8 个位置留给等得最久、未入选趋势位的插件。本日前十一起移到轮换队尾。可展示插件不超过 10 个时全部直接按分值展示。同一 UTC 日重复执行不推进。
-- AiCode 在「热榜」合并多来源时，先按来源优先级去重（内置来源优先，自定义来源按配置顺序），再用保留条目的 `score` 合并趋势位并在设备上重新轮换。自定义源请使用相同的趋势分口径，让分值可以比较。
+- 热榜超过 10 项时，前 10 项通常最多有 6 个趋势位，推荐位安排在第 3、5、7、9 名。热榜不超过 10 项时，不设推荐位；有趋势分的插件按分排序并标为「趋势」，无分的排在后面。
+- 「趋势」和「推荐」徽标只在热榜原榜前 10 中标记实际入选趋势位或推荐位的插件。补入空位的普通条目不打标，搜索时也按原榜名次显示徽标。
+- 未获趋势位的插件按推荐权重分配份额。无趋势分与最低百分位共享基础权重 1.2；有分时按趋势百分位从 1.2 线性加到 2.0，并列取平均百分位；有分项不足两项时均用基础权重。每段累加应得推荐份额，推荐一次扣 1；优先补足份额缺口。首次上架且尚未进入热榜前 10 的插件，头 7 天有一次首曝加成，只用于推荐位的选择。
+- 每天采集一次，发布北京时间 04:00、10:00、16:00、22:00 的时段榜单。推荐位每 6 小时更新一次。同一时段、同一批索引和榜单快照的结果一致。
+- AiCode 合并多来源时，先按来源优先级去重：内置来源优先，自定义来源按配置顺序。再按保留条目的 `score` 取趋势位，按同一时段的 `recommendation` 分配推荐位。自定义源请使用相同的趋势分和推荐口径。
 - 个别仓库采样失败时沿用其上次统计，本日增量视为缺失；全部采样失败或触发 GitHub API 限流时保留上次快照。
 
 ### 本地运行
 
-首次采集只建立基线，下一次有效采集才会产出趋势分。本地生成的 `stats.json` 用于调试，不随 `main` 提交。
+首次采集只建立基线，下一次有效采集才会产出趋势分。本地榜单和采集状态不随 `main` 提交。
 
 ```bash
 GITHUB_TOKEN=... python3 scripts/update_stats.py --dry-run
@@ -154,6 +156,6 @@ python3 scripts/test_update_stats.py
 - PR 会检查索引格式和 ID 唯一性；新增或更新条目会检查仓库归属、Release 资产，以及包内 `plugin.json` 的 `id`、`version`、`publisher`、`repository` 与 `name` / `description`。删除或更换仓库时还会检查原仓库归属。
 - 更改 ID、组织仓库上架或代提交，请联系商店维护者处理。
 - 推送到 `main` 或手动触发工作流时，执行全量索引校验。
-- `stats.json` 由工作流自动生成，请勿在 PR 中手动修改；上架 PR 只改 `index.json`。
+- 榜单与采集状态由工作流发布；上架 PR 只改 `index.json`。
 - 索引中出现的每种语言文本必须与包内清单一致；索引未覆盖的语言只给出警告。
 - 提交前可在本地运行 `python3 scripts/validate_index.py`，需要先安装依赖：`python3 -m pip install jsonschema`。

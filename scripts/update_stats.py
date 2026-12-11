@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""采集插件下载量，生成近期趋势与轮换排序。"""
+"""采集插件下载量，生成趋势与推荐排序。"""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from fractions import Fraction
 from pathlib import Path
 from statistics import median
 
@@ -21,12 +22,18 @@ API = "https://api.github.com"
 USER_AGENT = "aicode-plugin-stats"
 PER_PAGE = 100
 MAX_RELEASE_PAGES = 3
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+STATE_FILENAME = "stats-state.json"
 SHORT_WINDOW = 7
 LONG_WINDOW = 28
 SHORT_WEIGHT = 0.7
 FRONT_SIZE = 10
-ROTATION_POSITIONS = (3, 7)
+TREND_SIZE = 6
+RECOMMENDATION_POSITIONS = (2, 4, 6, 8)
+RECOMMENDATION_DAY_HOUR = 20
+RECOMMENDATION_PERIOD = timedelta(hours=6)
+FIRST_EXPOSURE_WINDOW = timedelta(days=7)
+PRIORITY_SCALE = 1_000_000
 
 
 class RateLimitError(RuntimeError):
@@ -247,22 +254,121 @@ def trend_scores(samples, today):
     return scores
 
 
-def rank_plugins(scores, previous_queue):
-    queue = list(dict.fromkeys(plugin_id for plugin_id in [*previous_queue, *scores] if plugin_id in scores))
-    ranked = sorted(queue, key=lambda plugin_id: (scores[plugin_id] is None, -(scores[plugin_id] or 0)))
-    if len(ranked) <= FRONT_SIZE:
-        return ranked, queue
+def rank_plugins(scores):
+    return sorted(scores, key=lambda plugin_id: (scores[plugin_id] is None, -(scores[plugin_id] or 0), plugin_id))
 
-    front = ranked[:FRONT_SIZE - len(ROTATION_POSITIONS)]
-    rotation = [plugin_id for plugin_id in queue if plugin_id not in front][:len(ROTATION_POSITIONS)]
-    for position, plugin_id in zip(ROTATION_POSITIONS, rotation):
+
+def recommendation_weights(scores, ranked):
+    base = Fraction(6, 5)
+    groups = {}
+    weights = dict.fromkeys(ranked, base)
+    for plugin_id in ranked:
+        if (score := scores[plugin_id]) is not None:
+            groups.setdefault(score, []).append(plugin_id)
+    count = sum(map(len, groups.values()))
+    if count < 2:
+        return weights
+
+    start = 0
+    for tied in groups.values():
+        end = start + len(tied)
+        weight = 2 - (2 - base) * Fraction(start + end - 1, 2 * (count - 1))
+        for plugin_id in tied:
+            weights[plugin_id] = weight
+        start = end
+    return weights
+
+
+def recommendation_shares(weights, capacity):
+    shares = {}
+    remaining_weight = sum(weights.values())
+    for plugin_id, weight in sorted(weights.items(), key=lambda item: (-item[1], item[0])):
+        share = min(Fraction(1), Fraction(capacity, remaining_weight) * weight)
+        shares[plugin_id] = share
+        capacity -= share
+        remaining_weight -= weight
+    return shares
+
+
+def period_front(ranked, trends, recommended):
+    selected = set(trends).union(recommended)
+    remaining = [plugin_id for plugin_id in ranked if plugin_id not in selected]
+    fill = FRONT_SIZE - len(trends) - len(recommended)
+    front = trends + remaining[:fill]
+    for position, plugin_id in zip(RECOMMENDATION_POSITIONS, recommended):
         front.insert(position, plugin_id)
-    shown = set(front)
-    order = front + [plugin_id for plugin_id in ranked if plugin_id not in shown and scores[plugin_id] is not None]
-    order += [plugin_id for plugin_id in scores if plugin_id not in shown and scores[plugin_id] is None]
-    next_queue = [plugin_id for plugin_id in queue if plugin_id not in shown]
-    next_queue += [plugin_id for plugin_id in queue if plugin_id in shown]
-    return order, next_queue
+    return front
+
+
+def settle_period(ranked, weights, shares, debt, pending):
+    balances = {plugin_id: debt.get(plugin_id, 0) + shares.get(plugin_id, 0) for plugin_id in ranked}
+    priorities = {
+        plugin_id: round((balance + (1 if plugin_id in shares and plugin_id in pending else 0)) * PRIORITY_SCALE)
+        for plugin_id, balance in balances.items()
+    }
+    recommended = sorted(shares, key=lambda plugin_id: (-priorities[plugin_id], -weights[plugin_id], plugin_id))
+    recommended = recommended[:len(RECOMMENDATION_POSITIONS)]
+    for plugin_id in recommended:
+        balances[plugin_id] -= 1
+    return recommended, priorities, balances
+
+
+def plan_recommendations(scores, previous, now):
+    day_start = now.replace(hour=RECOMMENDATION_DAY_HOUR, minute=0, second=0, microsecond=0)
+    if now < day_start:
+        day_start -= timedelta(days=1)
+    end = day_start + timedelta(days=1)
+    start = day_start + ((now - day_start) // RECOMMENDATION_PERIOD) * RECOMMENDATION_PERIOD
+    day_key = format_iso(day_start)
+
+    ranked = rank_plugins(scores)
+    trends, weights, shares = [], {}, {}
+    if len(ranked) > FRONT_SIZE:
+        trends = [plugin_id for plugin_id in ranked if scores[plugin_id] is not None][:TREND_SIZE]
+        weights = recommendation_weights(scores, ranked)
+        candidates = {plugin_id: weight for plugin_id, weight in weights.items() if plugin_id not in trends}
+        shares = recommendation_shares(candidates, min(len(candidates), len(RECOMMENDATION_POSITIONS)))
+
+    debt, pending = {}, set()
+    if previous:
+        checkpoints = previous["checkpoints"]
+        key = format_iso(start) if day_key == previous["starts_at"] else max(checkpoints)
+        checkpoint = checkpoints[key]
+        debt = {plugin_id: Fraction(value) for plugin_id, value in checkpoint["debt"].items() if plugin_id in scores}
+        pending = set(checkpoint["pending"])
+        seen = previous["seen"].copy()
+        new_ids = scores.keys() - seen.keys()
+        seen.update(dict.fromkeys(new_ids, format_iso(start)))
+        pending.update(new_ids)
+    else:
+        seen = dict.fromkeys(ranked, format_iso(start))
+    expires = {plugin_id: parse_iso(seen[plugin_id]) + FIRST_EXPOSURE_WINDOW for plugin_id in pending}
+
+    periods = []
+    priorities = {plugin_id: [] for plugin_id in ranked}
+    checkpoints = {}
+    while True:
+        key = format_iso(start)
+        pending = {plugin_id for plugin_id in pending if start < expires[plugin_id]}
+        if start == end:
+            # 同日续算仍用精确欠额，跨日量化避免目录变化导致分母长期膨胀。
+            debt = {
+                plugin_id: Fraction(round(value * PRIORITY_SCALE), PRIORITY_SCALE)
+                for plugin_id, value in debt.items()
+            }
+        checkpoints[key] = {
+            "debt": {plugin_id: str(value) for plugin_id, value in debt.items() if value},
+            "pending": sorted(pending),
+        }
+        if start == end:
+            break
+        recommended, period_priorities, debt = settle_period(ranked, weights, shares, debt, pending)
+        pending.difference_update(period_front(ranked, trends, recommended))
+        periods.append({"starts_at": key, "recommendations": recommended})
+        for plugin_id, value in period_priorities.items():
+            priorities[plugin_id].append(value)
+        start += RECOMMENDATION_PERIOD
+    return periods, priorities, {"starts_at": day_key, "seen": seen, "checkpoints": checkpoints}
 
 
 def load_previous(path):
@@ -276,8 +382,8 @@ def load_previous(path):
     if not isinstance(document, dict) or document.get("schema_version") != SCHEMA_VERSION:
         return {}
     state = document.get("state")
-    if (not isinstance(document.get("plugins"), dict) or not isinstance(state, dict)
-            or not isinstance(state.get("queue"), list) or not isinstance(state.get("samples"), dict)):
+    if (not isinstance(state, dict) or not isinstance(state.get("samples"), dict)
+            or not isinstance(state.get("metrics"), dict) or not isinstance(state.get("recommendation"), dict)):
         warning(f"{path.name} 统计状态不完整，将重新采样")
         return {}
     return document
@@ -287,7 +393,7 @@ def write_atomic(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(f"{path.name}.tmp")
     temp.write_text(
-        json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     os.replace(temp, path)
 
@@ -305,7 +411,11 @@ def load_plugins(index_path):
     return plugins
 
 
-def run(index_path, output_path, token, now=None, dry_run=False, fetch=None):
+def run(index_path, output_path, token, now=None, dry_run=False, fetch=None, *, state_path=None):
+    state_path = state_path if state_path is not None else output_path.with_name(STATE_FILENAME)
+    if output_path.resolve() == state_path.resolve():
+        error("排行快照与采集状态必须使用不同的文件")
+        return 1
     plugins = load_plugins(index_path)
     if plugins is None:
         return 1
@@ -314,7 +424,7 @@ def run(index_path, output_path, token, now=None, dry_run=False, fetch=None):
         return 0
 
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    previous = load_previous(output_path)
+    previous = load_previous(state_path)
     last_run = parse_iso(previous.get("generated_at"))
     if last_run is not None and last_run.date() >= now.date():
         print("已有当日统计，保留现有排序")
@@ -332,39 +442,48 @@ def run(index_path, output_path, token, now=None, dry_run=False, fetch=None):
     }
     previous_state = previous.get("state", {})
     previous_samples = previous_state.get("samples", {})
-    previous_plugins = previous.get("plugins", {})
+    previous_metrics = previous_state.get("metrics", {})
     samples = update_samples(repositories, fresh, previous_samples, now)
     scores = trend_scores(samples, now.date())
-    order, next_queue = rank_plugins(scores, previous_state.get("queue", []))
-    merged = {}
-    for plugin_id, repository in repositories.items():
-        if plugin_id in fresh:
-            metrics = fresh[plugin_id]["metrics"]
-        elif previous_samples.get(plugin_id, {}).get("repository") == repository:
-            metrics = previous_plugins[plugin_id]
-        else:
-            metrics = {"stars": None, "downloads": None, "released_at": None}
-        merged[plugin_id] = {**metrics, "repository": repository, "score": scores[plugin_id]}
-
+    periods, priorities, recommendation = plan_recommendations(scores, previous_state.get("recommendation", {}), now)
+    generated_at = format_iso(now)
     document = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": format_iso(now),
-        "order": order,
-        "plugins": merged,
-        "state": {"queue": next_queue, "samples": samples},
+        "generated_at": generated_at,
+        "periods": periods,
+        "plugins": {
+            plugin_id: {"repository": repository, "score": scores[plugin_id], "recommendation": priorities[plugin_id]}
+            for plugin_id, repository in repositories.items()
+        },
     }
     if dry_run:
-        print(json.dumps(document, ensure_ascii=False, indent=2))
+        print(json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
+
+    metrics = {}
+    for plugin_id, repository in repositories.items():
+        if plugin_id in fresh:
+            metrics[plugin_id] = fresh[plugin_id]["metrics"]
+        elif previous_samples.get(plugin_id, {}).get("repository") == repository:
+            metrics[plugin_id] = previous_metrics[plugin_id]
+        else:
+            metrics[plugin_id] = {"stars": None, "downloads": None, "released_at": None}
+    state_document = {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "state": {"samples": samples, "metrics": metrics, "recommendation": recommendation},
+    }
     write_atomic(output_path, document)
-    print(f"已更新 {output_path.name}: {len(merged)} 个插件")
+    write_atomic(state_path, state_document)
+    print(f"已更新 {output_path.name} 和 {state_path.name}: {len(repositories)} 个插件")
     return 0
 
 
 def main():
-    parser = argparse.ArgumentParser(description="生成插件趋势统计与轮换排序")
+    parser = argparse.ArgumentParser(description="生成插件趋势与推荐排序")
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--state", type=Path, help="采集状态文件，默认与输出同目录的 stats-state.json")
     parser.add_argument("--token", default=os.environ.get("GITHUB_TOKEN"))
     parser.add_argument("--now", help="ISO 8601 时间，仅用于本地调试")
     parser.add_argument("--dry-run", action="store_true")
@@ -377,7 +496,7 @@ def main():
             parser.error("--now 必须是 ISO 8601 时间")
 
     try:
-        return run(args.index, args.output, args.token, now, args.dry_run)
+        return run(args.index, args.output, args.token, now, args.dry_run, state_path=args.state)
     except RateLimitError as exc:
         error(str(exc))
         return 1
