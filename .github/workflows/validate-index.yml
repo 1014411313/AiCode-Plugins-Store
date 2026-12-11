@@ -61,6 +61,23 @@ jobs:
             sleep 2
           done
 
+          changes="$(git -c core.quotePath=false diff --name-status --no-renames "$base" FETCH_HEAD)"
+          if [[ "$changes" != $'M\tindex.json' ]]; then
+            escape_annotation() {
+              local text="$1"
+              text="${text//%/%25}"
+              text="${text//$'\r'/%0D}"
+              text="${text//$'\n'/%0A}"
+              printf '%s' "$text"
+            }
+            echo '::error::上架 PR 必须且只能修改 index.json，包含其它文件变更的 PR 一律不予通过。'
+            while IFS= read -r line; do
+              [[ -z "$line" ]] && continue
+              echo "::error::不允许的变更：$(escape_annotation "${line//$'\t'/ }")"
+            done <<< "$changes"
+            exit 1
+          fi
+
           if [[ "$(git ls-tree --format='%(objectmode)' FETCH_HEAD -- index.json)" != 100644 ]]; then
             echo '::error file=index.json::索引必须是普通 JSON 文件。'
             exit 1

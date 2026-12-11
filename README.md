@@ -156,6 +156,6 @@ python3 scripts/test_update_stats.py
 - PR 会检查索引格式和 ID 唯一性；新增或更新条目会检查仓库归属、Release 资产，以及包内 `plugin.json` 的 `id`、`version`、`publisher`、`repository` 与 `name` / `description`。删除或更换仓库时还会检查原仓库归属。
 - 更改 ID、组织仓库上架或代提交，请联系商店维护者处理。
 - 推送到 `main` 或手动触发工作流时，执行全量索引校验。
-- 榜单与采集状态由工作流发布；上架 PR 只改 `index.json`。
+- 榜单与采集状态由工作流发布；上架 PR 只改 `index.json`，包含其它文件新增、删除、重命名或修改的 PR 会被直接拒绝。
 - 索引中出现的每种语言文本必须与包内清单一致；索引未覆盖的语言只给出警告。
 - 提交前可在本地运行 `python3 scripts/validate_index.py`，需要先安装依赖：`python3 -m pip install jsonschema`。
