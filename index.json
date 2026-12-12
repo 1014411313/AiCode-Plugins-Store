@@ -375,7 +375,7 @@
         "provider",
         "integration"
       ],
-      "version": "1.2.39"
+      "version": "1.2.69"
     },
     {
       "id": "local.relay-spoof",
