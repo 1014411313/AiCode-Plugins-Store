@@ -360,12 +360,12 @@
     {
       "id": "mi.spoof-proxy",
       "name": {
-        "zh-CN": "反代聚合自动续接",
-        "default": "Proxy Aggregation and Auto-Continuation"
+        "zh-CN": "聚流",
+        "default": "UniProxy"
       },
       "description": {
-        "zh-CN": "本地 HTTP 反代，支持多供应商、多密钥模型聚合与按模型路由、自动获取模型、Chat Completions 与 Responses API 原生转发、历史条数折叠、工具输出截断、上下文接续提示及自动启动恢复。",
-        "default": "Local reverse proxy with multi-provider model routing, native Chat Completions and Responses forwarding, history folding, tool-output trimming and context continuation hints."
+        "zh-CN": "多供应商、多密钥汇聚为一个本地端点，按模型路由，自动保护上下文，用量只留在本机。支持多供应商多密钥聚合与按模型路由、自动获取模型、Chat Completions 与 Responses 原生转发、历史条数折叠、工具输出截断、上下文接续提示、本地遥测、自动启动恢复。",
+        "default": "UniProxy merges multiple providers and API keys into one local endpoint, routes by model, protects context automatically, and keeps usage data on your machine. Features: multi-provider multi-key aggregation with per-model routing, automatic model discovery, native Chat Completions and Responses forwarding, history folding, tool-output trimming, context continuation hints, local telemetry, and auto-start recovery."
       },
       "author": "mi",
       "repository": "https://github.com/1014411313/spoof-proxy",
