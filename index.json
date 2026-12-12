@@ -727,6 +727,28 @@
         "tool"
       ],
       "version": "1.6.1"
+    },
+    {
+      "id": "lianghuan2191-hub.novel-workshop",
+      "name": {
+        "default": "Chapter Workshop",
+        "zh-CN": "拾章小说工坊"
+      },
+      "description": {
+        "default": "A fiction workshop for author-controlled story planning, chapter drafting, continuity, revision, and review.",
+        "zh-CN": "拾章小说工坊：开书策划、章节执行卡、正文与续写、连续性记录、修订和本地文本审读。创作节奏与故事正史由作者决定。"
+      },
+      "author": "lianghuan2191-hub",
+      "repository": "https://github.com/lianghuan2191-hub/aicode-xiaoshuogonfan",
+      "homepage": "https://github.com/lianghuan2191-hub/aicode-xiaoshuogonfan",
+      "license": "MIT",
+      "tags": [
+        "skill",
+        "ui",
+        "tool"
+      ],
+      "version": "1.1.0",
+      "min_plugin_api_version": "1.0.0"
     }
   ]
 }
