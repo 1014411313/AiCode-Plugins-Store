@@ -758,7 +758,7 @@
       },
       "description": {
         "default": "Local MMSP protocol bridge for AiCode: converts Chat Completions to MMSP /stream, with chat, image input, tool calls and signature replay. Node.js 22+ required.",
-        "zh-CN": "将 AiCode Chat Completions 转为 MMSP /stream，支持聊天、图片输入、工具调用及签名回放。需 Node.js 22+。"
+        "zh-CN": "填写 MMSP 服务地址和密钥，检查连接后按引导接入 AiCode。支持多服务、聊天、图片输入、工具调用及签名回放。需 Node.js 22+。"
       },
       "author": "adcc",
       "repository": "https://github.com/qq1316174657/mmsp-bridge",
@@ -767,7 +767,7 @@
         "provider",
         "integration"
       ],
-      "version": "1.1.1",
+      "version": "1.2.0",
       "min_plugin_api_version": "1.0.0"
     }
   ]
