@@ -769,6 +769,27 @@
       ],
       "version": "1.2.0",
       "min_plugin_api_version": "1.0.0"
+    },
+    {
+      "id": "losting886.shortflow",
+      "name": {
+        "default": "ShortFlow",
+        "zh-CN": "流光 · 短视频",
+        "en": "ShortFlow"
+      },
+      "description": {
+        "default": "Full-screen short-video feed inside AiCode: Bilibili feed, Douyin/Kuaishou link resolver, comments, like & collect, plus an AI session HUD that shows what every running session is thinking, its todo list and streaming answer — with an inline composer to append instructions.",
+        "zh-CN": "把短视频搬进 AiCode。B 站信息流直连，抖音/快手支持分享链接解析与 Cookie 登录；上下滑动刷视频、看评论、点赞收藏。顶部 AI HUD 实时显示每个会话正在思考/正在写什么、Todo 进度与流式正文，可就地追加指令、审批工具调用。含扫码登录、游客低清模式、断点续播、画质/手势/主题等 50+ 项可调参数。"
+      },
+      "author": "losting886",
+      "repository": "https://github.com/losting886/shortflow",
+      "logo": "https://raw.githubusercontent.com/losting886/shortflow/main/icons/icon.png",
+      "license": "MIT",
+      "tags": [
+        "ui",
+        "integration"
+      ],
+      "version": "1.10.0"
     }
   ]
 }
