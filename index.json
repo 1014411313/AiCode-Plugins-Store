@@ -774,13 +774,13 @@
     {
       "id": "losting886.shortflow",
       "name": {
-        "default": "ShortFlow · 全新升级",
-        "zh-CN": "流光 · 短视频 [全新升级]",
-        "en": "ShortFlow [New Upgrade]"
+        "default": "ShortFlow",
+        "zh-CN": "流光 · 短视频",
+        "en": "ShortFlow"
       },
       "description": {
         "default": "A Bilibili-style client inside AiCode: five bottom-tab pages, a full video detail page (intro, collection, tags, related videos, like/coin/favorite/follow/share, UP card), Bilibili-style comments with reply previews and reply pages, plus an AI session dock with streaming answer and todo list. All panels are full pages, never modal sheets.",
-        "zh-CN": "把 B 站搬进 AiCode：仿 B 站首页/排行/搜索/我的/设置五个底部导航页，点击视频进入完整详情页（简介、合集、标签、相关推荐、点赞投币收藏关注分享、UP 主卡片），评论区仿 B 站支持楼中楼预览与回复页；播放页顶部 AI 工作台实时显示多会话状态、任务清单与流式正文，可折叠且可调透明度与高度；支持扫码/Cookie 登录、系统悬浮窗（可拖动、可关闭）、断点续播等 50+ 项功能与 30+ 项设置。"
+        "zh-CN": "把 B 站搬进 AiCode：五大底部导航 + 支持扩展插件自动挂载（安装 Toy 乐园插件后底部自动多出「Toy」导航栏），兼容 AiCode 1.16 本地打包 Vue 规范，包含完整视频详情、B站评论、AI 工作台、扫码/Cookie 登录、悬浮窗与断点续播。"
       },
       "author": "losting886",
       "repository": "https://github.com/losting886/shortflow",
@@ -790,7 +790,7 @@
         "ui",
         "integration"
       ],
-      "version": "3.0.0"
+      "version": "3.1.3"
     },
     {
       "id": "lianghuan2191-hub.checkin-gateway",
