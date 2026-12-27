@@ -47,8 +47,8 @@
         "zh-CN": "AiCode 桌宠（多桌宠）"
       },
       "description": {
-        "default": "Floating desktop pets for AiCode. Transparent animations react to agent activity, mood and sleep; work-status text can sit above the pet or at its feet, and lines written by the model are spoken through TTS or an MCP voice tool. Optional 16 AI Sisters character pack: switch the pet character, or show up to 3 characters on screen at once, with mirror-accelerated downloads and per-character animation lists.",
-        "zh-CN": "AiCode 悬浮桌宠：透明动画随 AI 运行状态联动心情与睡眠；可在头顶或脚底显示工作状态文字，台词由模型生成并经 TTS 或 MCP 语音朗读。可选 16 位 AI 姐妹角色包：可切换桌宠角色，或最多 3 位角色同屏；支持镜像加速下载与按角色查看动画清单。"
+        "default": "Floating desktop pets for AiCode. Transparent animations react to agent activity, mood and sleep; work-status text can sit above the pet or at its feet, and lines written by the model are spoken through TTS or an MCP voice tool. Optional 16 AI Sisters character pack: switch the pet character, or show up to 3 characters on screen at once, with independent settings, bond levels, milestones, animation previews, playlists and scheduled quiet hours.",
+        "zh-CN": "AiCode 悬浮桌宠：透明动画随 AI 运行状态联动心情与睡眠；可在头顶或脚底显示工作状态文字，台词由模型生成并经 TTS 或 MCP 语音朗读。可选 16 位 AI 姐妹角色包：可切换桌宠角色，或最多 3 位角色同屏；支持独立设置、陪伴记录与亲密度、角色图鉴、动画预览与点播、自定义随机池、快捷菜单和定时免打扰。"
       },
       "author": "wxichen",
       "repository": "https://github.com/wxichen/aicode-plugins",
@@ -58,7 +58,7 @@
         "ui",
         "other"
       ],
-      "version": "1.6.18"
+      "version": "2.0.3"
     },
     {
       "id": "wxichen.guizang-design",
