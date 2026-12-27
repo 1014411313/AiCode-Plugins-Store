@@ -1052,6 +1052,28 @@
         "tool"
       ],
       "version": "1.0.2"
+    },
+    {
+      "id": "mo-557.container-space-manager",
+      "name": {
+        "default": "Container Space Manager",
+        "zh-CN": "容器空间管理"
+      },
+      "description": {
+        "default": "Browse the AiCode container filesystem (not workspaces or phone storage), inspect usage, preview files and archives, move empty directories and caches to the trash before permanent deletion, and use AI analysis plus read-only/execute chat.",
+        "zh-CN": "浏览 AiCode 容器文件系统（不含工作区与手机存储），查看占用、预览文件与压缩包；空目录和缓存清理先移入回收站，支持 AI 分析与只读/执行对话。"
+      },
+      "author": "mo-557",
+      "repository": "https://github.com/mo-557520/aicode-container-space-manager",
+      "logo": "https://raw.githubusercontent.com/mo-557520/aicode-container-space-manager/main/src/assets/icon.png",
+      "homepage": "https://github.com/mo-557520/aicode-container-space-manager",
+      "license": "MIT",
+      "tags": [
+        "tool",
+        "ui"
+      ],
+      "version": "1.0.0",
+      "min_plugin_api_version": "1.0.0"
     }
   ]
 }
