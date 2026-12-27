@@ -1032,6 +1032,26 @@
       ],
       "version": "1.4.1",
       "min_plugin_api_version": "1.0.0"
+    },
+    {
+      "id": "losting886.toybox",
+      "name": {
+        "default": "ToyBox · B站 Toy 乐园",
+        "zh-CN": "Toy 乐园 · 流光扩展"
+      },
+      "description": {
+        "default": "Bilibili Toy arcade and ShortFlow extension: hot recommendations, weekly picks, categories, search, native in-page Toy sandbox with landscape mode, cover-palette Aurora UI, local saves, official unlock helper, offline packs, and AI tools.",
+        "zh-CN": "B 站 Toy 互动作品乐园，也是流光视频的可扩展库插件：安装后在流光底部自动新增「Toy」导航栏，也可独立使用。内置热门推荐、分类广场、每周必玩与往期、搜索、详情与真实评论、无 iframe 原生 Toy 沙箱运行（横屏旋转、图片同源化、本地持久存档与排行榜桥、桌面 UA 切换）、官方解锁助手（真实状态查询与一键官方互动复检）、公开离线包与 GitHub 开源源码下载、Aurora 极光主题、159 项真实功能与 12 个 AI 工具。尊重创作者规则：不解密受限作品、不伪造三连解锁。"
+      },
+      "author": "losting886",
+      "repository": "https://github.com/losting886/toybox",
+      "logo": "https://raw.githubusercontent.com/losting886/toybox/main/icons/icon.png",
+      "license": "MIT",
+      "tags": [
+        "ui",
+        "tool"
+      ],
+      "version": "1.0.2"
     }
   ]
 }
