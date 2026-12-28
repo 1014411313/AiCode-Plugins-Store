@@ -358,6 +358,23 @@
       "version": "1.0.3"
     },
     {
+      "id": "mi.design-studio",
+      "name": {
+        "default": "Design Studio",
+        "zh-CN": "设计工作台"
+      },
+      "description": {
+        "default": "Create designs in your AiCode chat, open HTML screens, review and export designs on your phone.",
+        "zh-CN": "在 AiCode 内置浏览器打开手机设计工作台，试用本地网页、点选编辑、对照聊天并导出副本。工作台由本机服务连接，支持手动停止。"
+      },
+      "author": "mi",
+      "repository": "https://github.com/1014411313/spoof-proxy",
+      "license": "MIT",
+      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/design-studio-v1.0.8/design-studio/icons/design-studio.png",
+      "tags": ["ui", "tool", "skill"],
+      "version": "1.0.8"
+    },
+    {
       "id": "mi.spoof-proxy",
       "name": {
         "zh-CN": "聚流",
