@@ -985,8 +985,8 @@
         "skill",
         "integration"
       ],
-      "version": "1.7.39",
-      "min_plugin_api_version": "1.10.0"
+      "version": "1.7.40",
+      "min_plugin_api_version": "1.1.0"
     },
     {
       "id": "lianghuan2191-hub.free-media",
