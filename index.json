@@ -1091,6 +1091,26 @@
       "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/design-studio-v1.0.8/design-studio/icons/design-studio.png",
       "tags": ["ui", "tool", "skill"],
       "version": "1.0.10"
+    },
+    {
+      "id": "jieapi.kotlin-kit",
+      "name": {
+        "default": "Kotlin Kit",
+        "zh-CN": "Kotlin 构建台"
+      },
+      "description": {
+        "default": "Kotlin and Android build workbench: buildType (debug, release, beta or custom) and flavor variant matrix, custom tasks, diagnostics, test reports, system-installer APK install and optional Shizuku device controls.",
+        "zh-CN": "Kotlin / Android 构建工作台：识别 debug、release、beta 等自定义构建类型与 Flavor 变体，支持自定义任务、编译诊断、测试报告、系统安装器安装构建产物，以及可选 Shizuku 免 adb 调试。"
+      },
+      "author": "jieapi",
+      "repository": "https://github.com/jieapi/aicode-plugins",
+      "license": "MIT",
+      "tags": [
+        "tool",
+        "ui"
+      ],
+      "version": "2.1.8",
+      "min_plugin_api_version": "1.0.0"
     }
   ]
 }
