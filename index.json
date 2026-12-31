@@ -364,18 +364,18 @@
         "default": "UniProxy"
       },
       "description": {
-        "zh-CN": "多供应商、多密钥汇聚为一个本地端点，按模型路由，自动保护上下文，用量只留在本机。支持多供应商多密钥聚合与按模型路由、自动获取模型、Chat Completions 与 Responses 原生转发、历史条数折叠、工具输出截断、上下文接续提示、本地遥测、自动启动恢复。",
-        "default": "UniProxy merges multiple providers and API keys into one local endpoint, routes by model, protects context automatically, and keeps usage data on your machine. Features: multi-provider multi-key aggregation with per-model routing, automatic model discovery, native Chat Completions and Responses forwarding, history folding, tool-output trimming, context continuation hints, local telemetry, and auto-start recovery."
+        "zh-CN": "100 轮上限自动续跑。部分服务商的会话有 100 轮上限，聚流在长任务接近上限时提前提醒助手收尾，等待工具完成后请求交接进度，确认安全才尝试暂停；压缩确认成功后，仅对未完成且没有新消息的任务自动续跑，连接撞限后也能恢复。浮窗可按主会话和子任务查看进度、当前转发请求、成功率、最近返回模型与手动压缩，可贴边收起和桌面常显。支持多服务商、多密钥、模型路由、自动获取模型列表、Chat Completions 与 Responses 流式转发，提供本机用量、耗时与请求明细统计。自动压缩按连接开启，默认关闭；助手消息数为本地估算，暂停与续接取决于模型和宿主支持。需自备服务商地址和密钥，请求会发往所选服务商并可能产生费用。",
+        "default": "Auto-resume past 100-turn limits. Some providers cap a conversation at 100 turns. When a long task approaches the limit, UniProxy reminds the assistant to wrap up, waits for tool calls to finish, asks for a progress handoff, and only tries to pause after verifying it is safe. Once compaction succeeds, it resumes only unfinished tasks with no newer messages; turn-limit errors also trigger recovery. A collapsible floating panel follows main sessions and subtasks with progress, in-flight requests, success rate, the last returned model, manual compaction and optional desktop visibility. Connect multiple providers and keys, discover models, route requests, stream Chat Completions and Responses, and review local usage, timing and request details. Auto-compaction is enabled per connection and off by default. Turn counts are local estimates; pausing and resuming depend on model and host support. Bring your own endpoints and keys; requests go to your providers and may incur charges."
       },
       "author": "mi",
       "repository": "https://github.com/1014411313/spoof-proxy",
-      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/main/icons/logo-160.png",
+      "logo": "https://raw.githubusercontent.com/1014411313/spoof-proxy/main/icons/logo-160.png?v=1.2.97",
       "license": "MIT",
       "tags": [
         "provider",
         "integration"
       ],
-      "version": "1.2.96"
+      "version": "1.2.97"
     },
     {
       "id": "local.relay-spoof",
