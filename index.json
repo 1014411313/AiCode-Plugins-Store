@@ -634,8 +634,8 @@
         "zh-CN": "QQ / 微信桥接"
       },
       "description": {
-        "default": "Turn QQ and WeChat into AiCode channels: message the bot and it runs the task, sends the result back, and moves images and files both ways. QQ group chats support @bot triggers for allowlisted groups, each group with its own session. Both QQ and WeChat support several bot accounts at once, each pinnable to one session.",
-        "zh-CN": "把 QQ 与微信接成 AiCode 的入口：私聊发消息即可执行任务，结果回传，图片与文件双向收发。QQ 群聊支持群白名单内 @机器人 触发，每个群独立会话。QQ 与微信都能同时挂多个账号，每个账号可固定到一个会话。"
+        "default": "Turn QQ and WeChat into AiCode channels: message the bot and it runs the task, sends the result back, and moves images and files both ways. QQ group chats support @bot triggers for allowlisted groups, each group with its own session. Both QQ and WeChat support several bot accounts at once, each pinnable to one session. Check connection status and stop or retry a reconnect per account.",
+        "zh-CN": "把 QQ 与微信接成 AiCode 的入口：私聊发消息即可执行任务，结果回传，图片与文件双向收发。QQ 群聊支持群白名单内 @机器人 触发，每个群独立会话。QQ 与微信都能同时挂多个账号，每个账号可固定到一个会话，独立查看连接状态、重连或停止重试。"
       },
       "author": "wxichen",
       "repository": "https://github.com/wxichen/aicode-plugins",
@@ -646,7 +646,7 @@
         "integration",
         "tool"
       ],
-      "version": "1.7.2"
+      "version": "1.7.3"
     },
     {
       "id": "aiverse.qq-bot",
